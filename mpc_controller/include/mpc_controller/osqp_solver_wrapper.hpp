@@ -27,11 +27,11 @@ private:
   OSQPSettings* settings_;
 
   OSQPCscMatrix* H_osqp_csc_;
+  const OSQPFloat* f_osqp_;
   OSQPCscMatrix* D_osqp_csc_;
+
   Eigen::SparseMatrix<OSQPFloat, Eigen::ColMajor, OSQPInt> H_csc_;
   Eigen::SparseMatrix<OSQPFloat, Eigen::ColMajor, OSQPInt> D_csc_;
-  
-  const OSQPFloat* f_osqp_;
 
   const OSQPFloat* lb_osqp_;
   const OSQPFloat* ub_osqp_;
