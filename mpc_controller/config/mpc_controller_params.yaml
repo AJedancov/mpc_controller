@@ -4,19 +4,22 @@ controller_server:
 
     goal_checker_plugins: ["goal_checker"]
     controller_plugins: ["FollowPath"]
-    enable_stamped_cmd_vel: true
 
     goal_checker:
       plugin: "nav2_controller::SimpleGoalChecker"
-      stateful: True
+      stateful: true
       xy_goal_tolerance: 0.02 # [m]
       yaw_goal_tolerance: 0.0175 # [rad] ~1 degree
     
     FollowPath:
       plugin: "mpc_controller::MPCController"
       dt: 0.05
-      prediction_horizon: 5
-      max_lin_vel: 0.5
-      min_lin_vel: -0.5
+      prediction_horizon: 20
+      max_lin_vel: 0.3
+      min_lin_vel: -0.3
       max_ang_vel: 1.0
-      min_ang_vel: -0.5
+      min_ang_vel: -1.0
+      state_weights_diag: [1.0, 1.0, 1.0] 
+      state_weights_term_diag: [1.0, 1.0, 1.0]
+      control_weights_diag: [0.01, 0.1]
+      use_input_increment: false
