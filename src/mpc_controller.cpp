@@ -1,7 +1,6 @@
 #include "mpc_controller/mpc_controller.hpp"
 
 
-
 namespace mpc_controller
 {
 

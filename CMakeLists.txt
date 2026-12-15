@@ -37,14 +37,14 @@ set(dependencies
   Eigen3
 )
 
-include_directories(${PROJECT_SOURCE_DIR}/include)
+include_directories(include)
 
 add_library(mpc_controller SHARED 
-  ${PROJECT_SOURCE_DIR}/src/mpc_controller.cpp
-  ${PROJECT_SOURCE_DIR}/src/mpc.cpp
-  ${PROJECT_SOURCE_DIR}/src/path_manager.cpp
-  ${PROJECT_SOURCE_DIR}/src/osqp_solver_wrapper.cpp
-  ${PROJECT_SOURCE_DIR}/src/qp_problem.cpp
+  src/mpc_controller.cpp
+  src/mpc.cpp
+  src/path_manager.cpp
+  src/osqp_solver_wrapper.cpp
+  src/qp_problem.cpp
 )
 
 ament_target_dependencies(mpc_controller PUBLIC ${dependencies})

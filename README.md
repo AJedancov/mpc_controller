@@ -57,14 +57,14 @@ Quick guide to building and installing OSQP from source on Linux:
 1. Clone the repository:
 
     ```shell
-    git clone https://github.com/AJedancov/mpc_controller_plugin.git
-    cd mpc_controller_plugin
+    git clone https://github.com/AJedancov/mpc_controller.git
+    cd mpc_controller
     ```
 
 2. Install dependencies:
 
     ```shell
-    rosdep install --from-paths mpc_controller/src --ignore-src -y
+    rosdep install --from-paths src --ignore-src -y
     ```
 
 3. Build the package:
@@ -85,7 +85,7 @@ Quick guide to building and installing OSQP from source on Linux:
 
 ## Running Example
 
-1. Update Nav2 configuration file (typically `nav2_params.yaml`) to use the MPC controller as a main controller. You can find an example in `mpc_controller/config/mpc_controller_params.yaml` or use a predefined parameter file with the `params_file` launch argument, as shown below.
+1. Update Nav2 configuration file (typically `nav2_params.yaml`) to use the MPC controller as a main controller. You can find an example in `config/mpc_controller_params.yaml` or use a predefined parameter file with the `params_file` launch argument, as shown below.
 
 2. Run Nav2 demo with TurtleBot3.
 
@@ -100,7 +100,7 @@ Quick guide to building and installing OSQP from source on Linux:
     ```shell
     ros2 launch nav2_bringup tb3_simulation_launch.py \
     headless:=False \
-    params_file:=mpc_controller/config/nav2_params_with_mpc_controller.yaml
+    params_file:=config/nav2_params_with_mpc_controller.yaml
     ```
 
     Set the initial TurtleBot3 pose `[-2.0, -0.5]`:
