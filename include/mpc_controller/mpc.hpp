@@ -16,7 +16,6 @@
 
 class MPC{
 public:
-  MPC();
 
   void configure(
     rclcpp_lifecycle::LifecycleNode::WeakPtr parent, 

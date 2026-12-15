@@ -30,8 +30,6 @@ struct Parameters{
 class ParameterManager{
 public:
 
-  ParameterManager(){}
-
   void configure(
     rclcpp_lifecycle::LifecycleNode::WeakPtr parent,
     const std::string& name)

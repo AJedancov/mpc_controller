@@ -1,6 +1,5 @@
 #include "mpc_controller/mpc.hpp"
 
-MPC::MPC(){}
 
 void MPC::configure(
   rclcpp_lifecycle::LifecycleNode::WeakPtr parent,

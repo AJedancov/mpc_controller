@@ -19,7 +19,6 @@
 
 class PathManager{
 public:
-  PathManager();
 
   void configure(
   rclcpp_lifecycle::LifecycleNode::WeakPtr parent,

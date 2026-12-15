@@ -18,8 +18,6 @@ namespace mpc_controller
 class MPCController: public nav2_core::Controller
 {
 public:
-  // MPCController() = default;
-  ~MPCController() override = default;
 
   void configure(
     const rclcpp_lifecycle::LifecycleNode::WeakPtr & parent,

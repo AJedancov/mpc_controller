@@ -1,6 +1,5 @@
 #include "mpc_controller/path_manager.hpp"
 
-PathManager::PathManager(){}
 
 void PathManager::configure(
   rclcpp_lifecycle::LifecycleNode::WeakPtr parent,

@@ -12,7 +12,6 @@
 
 class QPProblem{
 public:
-  QPProblem();
 
   void configure(
     rclcpp_lifecycle::LifecycleNode::WeakPtr parent,

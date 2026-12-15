@@ -1,7 +1,5 @@
 #include "mpc_controller/qp_problem.hpp"
 
-QPProblem::QPProblem(){}
-
 
 void QPProblem::configure(
   rclcpp_lifecycle::LifecycleNode::WeakPtr parent, 
