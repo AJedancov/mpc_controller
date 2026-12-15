@@ -20,7 +20,7 @@ void MPCController::configure(
   
   parameters_manager_.configure(parent, name);
   params_ = parameters_manager_.get_parameters();
-  path_manager_.configure(parent, params_);
+  path_manager_.configure(parent, params_, tf_buffer_);
   mpc_.configure(parent, params_);
 }
 
@@ -48,7 +48,12 @@ geometry_msgs::msg::TwistStamped MPCController::computeVelocityCommands(
 
   Eigen::VectorXd X_ref = path_manager_.computeReferencePath(robot_pose);
   mpc_.setReferencePath(X_ref);
-  mpc_.updateState(robot_pose, robot_velocity);
+
+  geometry_msgs::msg::PoseStamped robot_pose_base_frame;
+  robot_pose_base_frame.header.frame_id = params_->robot_base_frame;
+  robot_pose_base_frame.header.stamp = robot_pose.header.stamp;
+  robot_pose_base_frame.pose.orientation.w = 1.0;
+  mpc_.updateState(robot_pose_base_frame, robot_velocity);
 
   geometry_msgs::msg::TwistStamped cmd_vel;
   cmd_vel.header = robot_pose.header;

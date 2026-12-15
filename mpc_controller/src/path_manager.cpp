@@ -4,11 +4,13 @@ PathManager::PathManager(){}
 
 void PathManager::configure(
   rclcpp_lifecycle::LifecycleNode::WeakPtr parent,
-  Parameters* params)
+  Parameters* params,
+  std::shared_ptr<tf2_ros::Buffer> tf_buffer)
 {
   node_ = parent.lock();
   clock_ = node_->get_clock();
   params_ = params;
+  tf_buffer_ = tf_buffer;
 
   projection_point_publisher_ = node_->create_publisher<geometry_msgs::msg::PoseStamped>(
     "projection_point",
@@ -31,11 +33,15 @@ void PathManager::setGlobalPath(const nav_msgs::msg::Path &global_path){
 Eigen::VectorXd PathManager::computeReferencePath(
   const geometry_msgs::msg::PoseStamped& robot_pose)
 {
-  
-  int ref_wp_idx = findReferenceWaypointIndex(robot_pose);
+  // Transform Robot pose into Path frame
+  geometry_msgs::msg::PoseStamped robot_pose_path_frame;
+  tf_buffer_->transform(
+    robot_pose, robot_pose_path_frame, global_path_.header.frame_id,
+    tf2::durationFromSec(params_->transform_tolerance));
 
-  geometry_msgs::msg::PoseStamped projection_point;
-  projection_point = findProjectionPoint(robot_pose, ref_wp_idx);
+  int ref_wp_idx = findReferenceWaypointIndex(robot_pose_path_frame);
+
+  auto projection_point = findProjectionPoint(robot_pose_path_frame, ref_wp_idx);
   projection_point_publisher_->publish(projection_point);
 
   double arc_len_predict = params_->max_lin_vel * params_->dt;
@@ -108,6 +114,7 @@ Eigen::VectorXd PathManager::computeReferencePath(
 
 
   std::vector<double> theta_refs;
+  theta_refs.reserve(x_refs.size());
   
   for(int i = 0; i < params_->prediction_horizon - 1; i++){
     double dx_ref = 0.0;
@@ -118,22 +125,42 @@ Eigen::VectorXd PathManager::computeReferencePath(
   }
 
   // Orientation of the last reference point
-  if(reached_last_waypoint){
+  if(reached_last_waypoint || params_->prediction_horizon == 1){
     theta_refs.push_back(tf2::getYaw(pruned_path.poses.back().pose.orientation));
   }else{
     theta_refs.push_back(theta_refs.back());
   }
 
-
+  // Transform Reference path into Base frame
   reference_path_.resize(params_->prediction_horizon * params_->nx);
   reference_path_.setZero();
+  tf2::Quaternion q;
+
   for(int i = 0; i < params_->prediction_horizon; i++){
-    reference_path_.segment(i * params_->nx, params_->nx) << x_refs[i], y_refs[i], theta_refs[i];
+    geometry_msgs::msg::PoseStamped pose_path_frame;
+    pose_path_frame.header.frame_id = global_path_.header.frame_id;
+    pose_path_frame.header.stamp = clock_->now();
+
+    pose_path_frame.pose.position.x = x_refs[i];
+    pose_path_frame.pose.position.y = y_refs[i];
+    q.setRPY(0, 0, theta_refs[i]);
+    pose_path_frame.pose.orientation = tf2::toMsg(q);
+
+    geometry_msgs::msg::PoseStamped pose_base_frame;
+    tf_buffer_->transform(
+      pose_path_frame, 
+      pose_base_frame, 
+      params_->robot_base_frame,
+      tf2::durationFromSec(params_->transform_tolerance));
+
+    reference_path_.segment(i * params_->nx, params_->nx) <<
+      pose_base_frame.pose.position.x,
+      pose_base_frame.pose.position.y,
+      tf2::getYaw(pose_base_frame.pose.orientation);
   }
 
   publishReferencePath(reference_path_);
-  
-  // TODO: express coordinates in a moving coordinate system instead of global
+
   return reference_path_;
 }
 
@@ -153,6 +180,7 @@ int PathManager::findReferenceWaypointIndex(
       global_path_.poses[i].pose.position, 
       global_path_.poses[i + 1].pose.position);
 
+    // Determine direction of robot relative to path
     double ip_rob = std::inner_product(v_rob.begin(), v_rob.end(), v_wps.begin(), 0.0);
     
     double dx = robot_pose.pose.position.x - global_path_.poses[i].pose.position.x;
@@ -203,7 +231,8 @@ PathManager::findProjectionPoint(
 void PathManager::publishOptimalTrajectory(
   const Eigen::VectorXd& predicted_state)
 {
-  nav_msgs::msg::Path optimal_trajectory = convertEigenVectorToPathMsg(predicted_state);
+  nav_msgs::msg::Path optimal_trajectory = convertEigenVectorToPathMsg(
+    predicted_state, params_->robot_base_frame);
   optimal_trajectory_publisher_->publish(optimal_trajectory);
 }
 
@@ -211,18 +240,20 @@ void PathManager::publishOptimalTrajectory(
 void PathManager::publishReferencePath(
   const Eigen::VectorXd& reference_path)
 {
-  nav_msgs::msg::Path reference_path_msg = convertEigenVectorToPathMsg(reference_path);
+  nav_msgs::msg::Path reference_path_msg = convertEigenVectorToPathMsg(
+    reference_path, global_path_.header.frame_id);
   reference_path_publisher_->publish(reference_path_msg);
 }
 
 
 nav_msgs::msg::Path 
 PathManager::convertEigenVectorToPathMsg(
-  const Eigen::VectorXd& path)
+  const Eigen::VectorXd& path,
+  const std::string& frame_id)
 { 
   nav_msgs::msg::Path path_msg;
   path_msg.poses.resize(params_->prediction_horizon);
-  path_msg.header.frame_id = global_path_.header.frame_id;
+  path_msg.header.frame_id = frame_id;
   path_msg.header.stamp = clock_->now();
   tf2::Quaternion q;
 

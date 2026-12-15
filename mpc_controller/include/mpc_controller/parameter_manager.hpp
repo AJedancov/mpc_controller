@@ -22,6 +22,8 @@ struct Parameters{
   std::vector<double> state_weights_diag;
   std::vector<double> state_weights_term_diag;
   std::vector<double> control_weights_diag;
+  std::string robot_base_frame = "base_link";
+  double transform_tolerance = 0.1;
 };
 
 
@@ -54,6 +56,8 @@ public:
     node_->declare_parameter(plugin_name_ + ".state_weights_diag", rclcpp::ParameterValue(state_weights_diag));
     node_->declare_parameter(plugin_name_ + ".state_weights_term_diag", rclcpp::ParameterValue(state_weights_term_diag));
     node_->declare_parameter(plugin_name_ + ".control_weights_diag", rclcpp::ParameterValue(control_weights_diag));
+    node_->declare_parameter(plugin_name_ + ".robot_base_frame", rclcpp::ParameterValue(params_.robot_base_frame));
+    node_->declare_parameter(plugin_name_ + ".transform_tolerance", rclcpp::ParameterValue(params_.transform_tolerance));
 
     node_->get_parameter(plugin_name_ + ".dt", params_.dt);
     node_->get_parameter(plugin_name_ + ".max_lin_vel", params_.max_lin_vel);
@@ -68,6 +72,8 @@ public:
     node_->get_parameter(plugin_name_ + ".state_weights_diag", params_.state_weights_diag);
     node_->get_parameter(plugin_name_ + ".state_weights_term_diag", params_.state_weights_term_diag);
     node_->get_parameter(plugin_name_ + ".control_weights_diag", params_.control_weights_diag);
+    node_->get_parameter(plugin_name_ + ".robot_base_frame", params_.robot_base_frame);
+    node_->get_parameter(plugin_name_ + ".transform_tolerance", params_.transform_tolerance);
   }
 
   Parameters* get_parameters(){
@@ -101,6 +107,7 @@ private:
     node_->get_parameter(plugin_name_ + ".state_weights_diag", params_.state_weights_diag);
     node_->get_parameter(plugin_name_ + ".state_weights_term_diag", params_.state_weights_term_diag);
     node_->get_parameter(plugin_name_ + ".control_weights_diag", params_.control_weights_diag);
+    node_->get_parameter(plugin_name_ + ".transform_tolerance", params_.transform_tolerance);
 
     rcl_interfaces::msg::SetParametersResult result;
     result.successful = true;

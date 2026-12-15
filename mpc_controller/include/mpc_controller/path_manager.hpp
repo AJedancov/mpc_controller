@@ -4,6 +4,8 @@
 #include "nav_msgs/msg/path.hpp"
 #include "geometry_msgs/msg/point_stamped.hpp"
 #include "geometry_msgs/msg/pose_stamped.hpp"
+#include "geometry_msgs/msg/transform_stamped.hpp"
+#include "tf2_ros/buffer.h"
 #include "tf2_geometry_msgs/tf2_geometry_msgs.hpp"
 #include "tf2/utils.hpp"
 
@@ -21,7 +23,8 @@ public:
 
   void configure(
   rclcpp_lifecycle::LifecycleNode::WeakPtr parent,
-  Parameters* params);
+  Parameters* params,
+  std::shared_ptr<tf2_ros::Buffer> tf_buffer);
 
   void setGlobalPath(const nav_msgs::msg::Path& global_path);
   
@@ -34,6 +37,7 @@ private:
   Eigen::VectorXd reference_path_;
   rclcpp::Clock::SharedPtr clock_;
   Parameters* params_;
+  std::shared_ptr<tf2_ros::Buffer> tf_buffer_;
   
   std::shared_ptr<rclcpp::Publisher<geometry_msgs::msg::PoseStamped>> projection_point_publisher_;
   std::shared_ptr<rclcpp::Publisher<nav_msgs::msg::Path>> reference_path_publisher_;
@@ -59,7 +63,9 @@ private:
   }
 
   
-  nav_msgs::msg::Path convertEigenVectorToPathMsg(const Eigen::VectorXd& reference_path);
+  nav_msgs::msg::Path convertEigenVectorToPathMsg(
+    const Eigen::VectorXd& reference_path,
+    const std::string& frame_id);
 
 };
 #endif  //PATH_MANAGER_HPP_
