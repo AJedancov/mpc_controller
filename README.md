@@ -42,8 +42,8 @@ Quick guide to building and installing OSQP from source on Linux:
     make
     ```
 
-    > [!NOTE]
-    > Set the `OSQP_ENABLE_PRINTING` environment variable to suppress debug output in the terminal when launching ROS 2 nodes.
+> [!NOTE]
+> Set the `OSQP_ENABLE_PRINTING` environment variable to suppress debug output in the terminal when launching ROS 2 nodes.
 
 4. Install the library:
     ```shell
@@ -79,8 +79,8 @@ Quick guide to building and installing OSQP from source on Linux:
     source install/setup.sh
     ```
 
-    > [!NOTE]
-    > Source `install/setup.sh` in every new terminal.
+> [!NOTE]
+> Source `install/setup.sh` in every new terminal.
 
 
 ## Running Example
