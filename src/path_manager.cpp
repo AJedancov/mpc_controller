@@ -74,13 +74,10 @@ Eigen::VectorXd PathManager::computeReferencePath(
     reached_last_waypoint = true;
   }
 
-  // TODO: Replace on tsd::begin(), std::end and std::partial_sum()
-  std::vector<double> arc_len_predict_cum;
-  arc_len_predict_cum.push_back(0.0);
-  for(int i = 0; i < params_->prediction_horizon; i++){
-    arc_len_predict_cum.push_back(arc_len_predict_cum.back() + arc_len_predict);
+  std::vector<double> arc_len_predict_cum(params_->prediction_horizon + 1, 0.0);
+  for(std::size_t i = 1; i < arc_len_predict_cum.size(); i++){
+    arc_len_predict_cum[i] =  arc_len_predict_cum[i - 1] + arc_len_predict;
   }
-
 
   std::vector<double> x_refs;
   std::vector<double> y_refs;
