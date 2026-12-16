@@ -3,7 +3,7 @@
 
 void PathManager::configure(
   rclcpp_lifecycle::LifecycleNode::WeakPtr parent,
-  Parameters* params,
+  const Parameters* params,
   std::shared_ptr<tf2_ros::Buffer> tf_buffer)
 {
   node_ = parent.lock();

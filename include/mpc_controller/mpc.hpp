@@ -19,7 +19,7 @@ public:
 
   void configure(
     rclcpp_lifecycle::LifecycleNode::WeakPtr parent, 
-    Parameters* params);
+    const Parameters* params);
 
   void setReferencePath(const Eigen::VectorXd& path);
 
@@ -34,7 +34,7 @@ public:
 private:
   rclcpp_lifecycle::LifecycleNode::SharedPtr node_;
   rclcpp::Clock::SharedPtr clock_;
-  Parameters* params_;
+  const Parameters* params_;
 
   QPProblem qp_problem_;
 

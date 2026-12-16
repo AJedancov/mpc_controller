@@ -15,7 +15,7 @@ public:
 
   void configure(
     rclcpp_lifecycle::LifecycleNode::WeakPtr parent,
-    Parameters* params);
+    const Parameters* params);
 
   void update(
     const Eigen::MatrixXd& B,
@@ -30,7 +30,7 @@ public:
 private:
   rclcpp_lifecycle::LifecycleNode::SharedPtr node_;
   rclcpp::Clock::SharedPtr clock_;
-  Parameters* params_;
+  const Parameters* params_;
 
   // Hessian matrix
   Eigen::MatrixXd H_;

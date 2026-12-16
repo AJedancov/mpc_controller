@@ -48,7 +48,7 @@ private:
   std::shared_ptr<tf2_ros::Buffer> tf_buffer_;
 
   ParameterManager parameters_manager_;
-  Parameters* params_;
+  const Parameters* params_;
   PathManager path_manager_;
   MPC mpc_;
 };

@@ -74,7 +74,7 @@ public:
     node_->get_parameter(plugin_name_ + ".transform_tolerance", params_.transform_tolerance);
   }
 
-  Parameters* get_parameters(){
+  const Parameters* get_parameters() const noexcept {
     return &params_;
   }
 

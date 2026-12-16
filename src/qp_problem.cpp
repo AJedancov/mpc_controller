@@ -3,7 +3,7 @@
 
 void QPProblem::configure(
   rclcpp_lifecycle::LifecycleNode::WeakPtr parent, 
-  Parameters *params)
+  const Parameters *params)
 {
   node_ = parent.lock();
   clock_ = node_->get_clock();

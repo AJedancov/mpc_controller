@@ -22,7 +22,7 @@ public:
 
   void configure(
   rclcpp_lifecycle::LifecycleNode::WeakPtr parent,
-  Parameters* params,
+  const Parameters* params,
   std::shared_ptr<tf2_ros::Buffer> tf_buffer);
 
   void setGlobalPath(const nav_msgs::msg::Path& global_path);
@@ -35,8 +35,8 @@ private:
   nav_msgs::msg::Path global_path_;
   Eigen::VectorXd reference_path_;
   rclcpp::Clock::SharedPtr clock_;
-  Parameters* params_;
   std::shared_ptr<tf2_ros::Buffer> tf_buffer_;
+  const Parameters* params_;
   
   std::shared_ptr<rclcpp::Publisher<geometry_msgs::msg::PoseStamped>> projection_point_publisher_;
   std::shared_ptr<rclcpp::Publisher<nav_msgs::msg::Path>> reference_path_publisher_;
