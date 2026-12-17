@@ -46,7 +46,6 @@ geometry_msgs::msg::TwistStamped MPCController::computeVelocityCommands(
   (void) goal_checker;
 
   Eigen::VectorXd X_ref = path_manager_.computeReferencePath(robot_pose);
-  mpc_.setReferencePath(X_ref);
 
   geometry_msgs::msg::PoseStamped robot_pose_base_frame;
   robot_pose_base_frame.header.frame_id = params_->robot_base_frame;
@@ -59,9 +58,8 @@ geometry_msgs::msg::TwistStamped MPCController::computeVelocityCommands(
     tf2::getYaw(robot_pose_base_frame.pose.orientation)
   };
   double robot_lin_vel = robot_velocity.linear.x;
-  mpc_.updateState(robot_2d_pose, robot_lin_vel);
 
-  auto [cmd_lin_vel, cmd_ang_vel] = mpc_.computeControl();
+  auto [cmd_lin_vel, cmd_ang_vel] = mpc_.computeControl(robot_2d_pose, robot_lin_vel, X_ref);
 
   geometry_msgs::msg::TwistStamped cmd_vel;
   cmd_vel.header = robot_pose.header;

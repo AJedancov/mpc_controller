@@ -13,11 +13,10 @@ public:
 
   void configure(const Parameters* params);
 
-  void setReferencePath(const Eigen::VectorXd& path);
-
-  void updateState(const Pose2d& robot_pose, const double& lin_vel);
-
-  std::pair<double, double> computeControl();
+  std::pair<double, double> computeControl(
+    const Pose2d& pose,
+    const double& lin_vel,
+    const Eigen::VectorXd& path);
 
   Eigen::VectorXd getOptimalTrajectory();
   
@@ -27,7 +26,6 @@ private:
   QPProblem qp_problem_;
 
   Eigen::VectorXd X_init_;
-  Eigen::VectorXd X_ref_;
   Eigen::VectorXd X_pred_;
 
   Eigen::MatrixXd A_;
@@ -46,6 +44,8 @@ private:
 
   Eigen::VectorXd u_optimal_;
   Eigen::VectorXd u_last_;
+
+  void updateState(const Pose2d& robot_pose, const double& lin_vel);
 
   Eigen::MatrixXd stackMatrixA(
     const Eigen::MatrixXd& A, 

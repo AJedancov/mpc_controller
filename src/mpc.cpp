@@ -8,7 +8,6 @@ void MPC::configure(const Parameters* params)
   qp_problem_.configure(params_);
 
   X_init_.resize(params_->nx);
-  X_ref_.resize(params_->prediction_horizon * params_->nx);
   X_pred_.resize(params_->prediction_horizon * params_->nx);
 
   // Set matrix dimensions
@@ -31,11 +30,6 @@ void MPC::configure(const Parameters* params)
 
   u_last_.resize(params_->prediction_horizon * params_->nu);
   u_last_.setZero();
-}
-
-
-void MPC::setReferencePath(const Eigen::VectorXd& X_ref){
-  X_ref_ = X_ref;
 }
 
 
@@ -113,7 +107,12 @@ void MPC::updateState(const Pose2d& pose, const double& lin_vel)
 }
 
 
-std::pair<double, double> MPC::computeControl(){
+std::pair<double, double> MPC::computeControl(
+  const Pose2d& pose,
+  const double& lin_vel,
+  const Eigen::VectorXd& X_ref)
+{
+  updateState(pose, lin_vel);
 
   // =======================
   // === System stacking ===
@@ -141,7 +140,7 @@ std::pair<double, double> MPC::computeControl(){
   // ==================
   // === QP problem ===
   // ==================
-  Eigen::VectorXd state_error = A_stacked_ * X_init_ - X_ref_;
+  Eigen::VectorXd state_error = A_stacked_ * X_init_ - X_ref;
   int state_ordinal_number = 2;
   normalizeAngles(state_error, state_ordinal_number, params_->prediction_horizon);
 
@@ -167,10 +166,10 @@ std::pair<double, double> MPC::computeControl(){
   X_pred_ = propagateSystemState(A_stacked_, B_stacked_, X_init_, u_optimal_);
 
   // Apply only first control input
-  double lin_vel = u_optimal_[0];
-  double ang_vel = u_optimal_[1];
+  double cmd_lin_vel = u_optimal_[0];
+  double cmd_ang_vel = u_optimal_[1];
 
-  return {lin_vel, ang_vel};
+  return {cmd_lin_vel, cmd_ang_vel};
 }
 
 
