@@ -100,6 +100,7 @@ Quick guide to building and installing OSQP from source on Linux:
     ```shell
     ros2 launch nav2_bringup tb3_simulation_launch.py \
     headless:=False \
+    rviz_config_file:=rviz/mpc_nav2_tb3_config.rviz \
     params_file:=config/nav2_params_with_mpc_controller.yaml
     ```
 
