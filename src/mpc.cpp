@@ -1,15 +1,11 @@
 #include "mpc_controller/mpc.hpp"
 
 
-void MPC::configure(
-  rclcpp_lifecycle::LifecycleNode::WeakPtr parent,
-  const Parameters* params)
+void MPC::configure(const Parameters* params)
 {
-  node_ = parent.lock();
-  clock_ = node_->get_clock();
   params_ = params;
 
-  qp_problem_.configure(parent, params_);
+  qp_problem_.configure(params_);
 
   X_init_.resize(params_->nx);
   X_ref_.resize(params_->prediction_horizon * params_->nx);

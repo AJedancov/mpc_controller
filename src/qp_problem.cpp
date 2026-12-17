@@ -1,12 +1,8 @@
 #include "mpc_controller/qp_problem.hpp"
 
 
-void QPProblem::configure(
-  rclcpp_lifecycle::LifecycleNode::WeakPtr parent, 
-  const Parameters *params)
+void QPProblem::configure(const Parameters *params)
 {
-  node_ = parent.lock();
-  clock_ = node_->get_clock();
   params_ = params;
 
   H_.resize(params_->prediction_horizon * params_->nu, params_->prediction_horizon * params_->nu);

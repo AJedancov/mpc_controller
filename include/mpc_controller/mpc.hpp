@@ -1,13 +1,9 @@
-#include "rclcpp/rclcpp.hpp"
-#include "rclcpp_lifecycle/lifecycle_node.hpp"
-
 #include "geometry_msgs/msg/pose_stamped.hpp"
 #include "geometry_msgs/msg/twist.hpp"
-
-#include "mpc_controller/path_manager.hpp"
 #include "mpc_controller/qp_problem.hpp"
 #include "mpc_controller/parameter_manager.hpp"
 #include <Eigen/Core>
+#include <tf2/utils.hpp>
 
 
 #ifndef SYSTEM_MODELS_HPP_
@@ -17,9 +13,7 @@
 class MPC{
 public:
 
-  void configure(
-    rclcpp_lifecycle::LifecycleNode::WeakPtr parent, 
-    const Parameters* params);
+  void configure(const Parameters* params);
 
   void setReferencePath(const Eigen::VectorXd& path);
 
@@ -32,8 +26,6 @@ public:
   Eigen::VectorXd getOptimalTrajectory();
   
 private:
-  rclcpp_lifecycle::LifecycleNode::SharedPtr node_;
-  rclcpp::Clock::SharedPtr clock_;
   const Parameters* params_;
 
   QPProblem qp_problem_;

@@ -20,7 +20,7 @@ void MPCController::configure(
   parameters_manager_.configure(parent, name);
   params_ = parameters_manager_.get_parameters();
   path_manager_.configure(parent, params_, tf_buffer_);
-  mpc_.configure(parent, params_);
+  mpc_.configure(params_);
 }
 
 void MPCController::cleanup(){}

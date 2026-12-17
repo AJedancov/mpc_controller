@@ -1,6 +1,3 @@
-#include "rclcpp/rclcpp.hpp"
-#include "rclcpp_lifecycle/lifecycle_node.hpp"
-
 #include "mpc_controller/parameter_manager.hpp"
 #include "mpc_controller/osqp_solver_wrapper.hpp"
 #include <Eigen/Core>
@@ -13,9 +10,7 @@
 class QPProblem{
 public:
 
-  void configure(
-    rclcpp_lifecycle::LifecycleNode::WeakPtr parent,
-    const Parameters* params);
+  void configure(const Parameters* params);
 
   void update(
     const Eigen::MatrixXd& B,
@@ -28,8 +23,6 @@ public:
   Eigen::VectorXd solve();
 
 private:
-  rclcpp_lifecycle::LifecycleNode::SharedPtr node_;
-  rclcpp::Clock::SharedPtr clock_;
   const Parameters* params_;
 
   // Hessian matrix
