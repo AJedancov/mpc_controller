@@ -39,22 +39,16 @@ void MPC::setReferencePath(const Eigen::VectorXd& X_ref){
 }
 
 
-void MPC::updateState(
-  const geometry_msgs::msg::PoseStamped& robot_pose,
-  const geometry_msgs::msg::Twist& robot_velocity)
+void MPC::updateState(const Pose2d& pose, const double& lin_vel)
 {
-
   X_init_.resize(params_->nx);
-  double yaw = tf2::getYaw(robot_pose.pose.orientation);
-  X_init_ << robot_pose.pose.position.x,
-             robot_pose.pose.position.y,
-             yaw;
+  X_init_ = pose;
 
   // Define system dynamic
   A_.resize(params_->nx, params_->nx);
-  double linear_vel = robot_velocity.linear.x;
-  double a13 = -1 * linear_vel * std::sin(yaw) * params_->dt;
-  double a23 = linear_vel * std::cos(yaw) * params_->dt;
+  double yaw = pose(2);
+  double a13 = -1 * lin_vel * std::sin(yaw) * params_->dt;
+  double a23 = lin_vel * std::cos(yaw) * params_->dt;
   A_ << 1, 0, a13,
         0, 1, a23,
         0, 0, 1;
@@ -119,7 +113,7 @@ void MPC::updateState(
 }
 
 
-geometry_msgs::msg::Twist MPC::computeControl(){
+std::pair<double, double> MPC::computeControl(){
 
   // =======================
   // === System stacking ===
@@ -176,11 +170,7 @@ geometry_msgs::msg::Twist MPC::computeControl(){
   double lin_vel = u_optimal_[0];
   double ang_vel = u_optimal_[1];
 
-  geometry_msgs::msg::Twist cmd_vel;
-  cmd_vel.linear.x = lin_vel;
-  cmd_vel.angular.z = ang_vel;
-
-  return cmd_vel;
+  return {lin_vel, ang_vel};
 }
 
 

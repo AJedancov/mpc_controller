@@ -52,11 +52,21 @@ geometry_msgs::msg::TwistStamped MPCController::computeVelocityCommands(
   robot_pose_base_frame.header.frame_id = params_->robot_base_frame;
   robot_pose_base_frame.header.stamp = robot_pose.header.stamp;
   robot_pose_base_frame.pose.orientation.w = 1.0;
-  mpc_.updateState(robot_pose_base_frame, robot_velocity);
+
+  const Pose2d robot_2d_pose{
+    robot_pose_base_frame.pose.position.x,
+    robot_pose_base_frame.pose.position.y,
+    tf2::getYaw(robot_pose_base_frame.pose.orientation)
+  };
+  double robot_lin_vel = robot_velocity.linear.x;
+  mpc_.updateState(robot_2d_pose, robot_lin_vel);
+
+  auto [cmd_lin_vel, cmd_ang_vel] = mpc_.computeControl();
 
   geometry_msgs::msg::TwistStamped cmd_vel;
   cmd_vel.header = robot_pose.header;
-  cmd_vel.twist = mpc_.computeControl();
+  cmd_vel.twist.linear.x = cmd_lin_vel;
+  cmd_vel.twist.angular.z = cmd_ang_vel;
 
   Eigen::VectorXd optimal_trajectory = mpc_.getOptimalTrajectory();
   path_manager_.publishOptimalTrajectory(optimal_trajectory);

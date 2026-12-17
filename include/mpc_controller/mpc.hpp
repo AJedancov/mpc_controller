@@ -1,14 +1,12 @@
-#include "geometry_msgs/msg/pose_stamped.hpp"
-#include "geometry_msgs/msg/twist.hpp"
 #include "mpc_controller/qp_problem.hpp"
 #include "mpc_controller/parameter_manager.hpp"
 #include <Eigen/Core>
-#include <tf2/utils.hpp>
 
 
 #ifndef SYSTEM_MODELS_HPP_
 #define SYSTEM_MODELS_HPP_
 
+using Pose2d = Eigen::Vector3d; // (x, y, yaw)
 
 class MPC{
 public:
@@ -17,11 +15,9 @@ public:
 
   void setReferencePath(const Eigen::VectorXd& path);
 
-  void updateState(
-    const geometry_msgs::msg::PoseStamped& robot_pose,
-    const geometry_msgs::msg::Twist& robot_velocity);
-  
-  geometry_msgs::msg::Twist computeControl();
+  void updateState(const Pose2d& robot_pose, const double& lin_vel);
+
+  std::pair<double, double> computeControl();
 
   Eigen::VectorXd getOptimalTrajectory();
   
