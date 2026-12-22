@@ -41,21 +41,20 @@ void MPCController::setPlan(const nav_msgs::msg::Path& path){
 geometry_msgs::msg::TwistStamped MPCController::computeVelocityCommands(
   const geometry_msgs::msg::PoseStamped& robot_pose,
   const geometry_msgs::msg::Twist& robot_velocity,
-  nav2_core::GoalChecker* goal_checker)
+  nav2_core::GoalChecker* /*goal_checker*/)
 {
-  (void) goal_checker;
-
+  // nav_msgs::msg::Path transformed_global_path = path_manager_.transformPath(robot_pose);
   Eigen::VectorXd X_ref = path_manager_.computeReferencePath(robot_pose);
 
-  geometry_msgs::msg::PoseStamped robot_pose_base_frame;
-  robot_pose_base_frame.header.frame_id = params_->robot_base_frame;
-  robot_pose_base_frame.header.stamp = robot_pose.header.stamp;
-  robot_pose_base_frame.pose.orientation.w = 1.0;
+  // geometry_msgs::msg::PoseStamped robot_pose_base_frame;
+  // robot_pose_base_frame.header.frame_id = params_->robot_base_frame;
+  // robot_pose_base_frame.header.stamp = robot_pose.header.stamp;
+  // robot_pose_base_frame.pose.orientation.w = 1.0;
 
   const Pose2d robot_2d_pose{
-    robot_pose_base_frame.pose.position.x,
-    robot_pose_base_frame.pose.position.y,
-    tf2::getYaw(robot_pose_base_frame.pose.orientation)
+    robot_pose.pose.position.x,
+    robot_pose.pose.position.y,
+    tf2::getYaw(robot_pose.pose.orientation)
   };
   double robot_lin_vel = robot_velocity.linear.x;
 

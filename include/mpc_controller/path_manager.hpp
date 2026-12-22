@@ -26,7 +26,10 @@ public:
   std::shared_ptr<tf2_ros::Buffer> tf_buffer);
 
   void setGlobalPath(const nav_msgs::msg::Path& global_path);
-  
+
+  nav_msgs::msg::Path transformGlobalPath(
+    const geometry_msgs::msg::PoseStamped& robot_pose);
+
   Eigen::VectorXd computeReferencePath(const geometry_msgs::msg::PoseStamped& robot_pose);
   void publishOptimalTrajectory(const Eigen::VectorXd& predicted_state);
 
@@ -44,8 +47,13 @@ private:
 
   int waypoints_num_;
 
-  int findReferenceWaypointIndex(const geometry_msgs::msg::PoseStamped& robot_pose);
-  geometry_msgs::msg::PoseStamped findProjectionPoint(const geometry_msgs::msg::PoseStamped& robot_pose, int ref_wp_idx);
+  int findReferenceWaypointIndex(
+    const nav_msgs::msg::Path& path,
+    const geometry_msgs::msg::PoseStamped& robot_pose);
+
+  geometry_msgs::msg::PoseStamped findProjectionPoint(
+    const nav_msgs::msg::Path& path,
+    const geometry_msgs::msg::PoseStamped& robot_pose, int ref_wp_idx);
   
   void publishReferencePath(const Eigen::VectorXd& reference_path);
   

@@ -29,18 +29,44 @@ void PathManager::setGlobalPath(const nav_msgs::msg::Path &global_path){
 }
 
 
+nav_msgs::msg::Path PathManager::transformGlobalPath(
+  const geometry_msgs::msg::PoseStamped& robot_pose)
+{
+  nav_msgs::msg::Path transformed_path;
+  transformed_path.header.frame_id = robot_pose.header.frame_id;
+  transformed_path.header.stamp = global_path_.header.stamp;
+
+  transformed_path.poses.reserve(global_path_.poses.size());
+  for (std::size_t i = 0; i < global_path_.poses.size(); i++){
+    auto glogal_path_pose = global_path_.poses[i];
+    geometry_msgs::msg::PoseStamped transformed_path_pose;
+
+    transformed_path_pose.header.stamp = glogal_path_pose.header.stamp;
+    transformed_path_pose.header.frame_id = glogal_path_pose.header.frame_id;
+
+    tf_buffer_->transform(
+      glogal_path_pose, transformed_path_pose, robot_pose.header.frame_id,
+      tf2::durationFromSec(params_->transform_tolerance));
+    transformed_path.poses.push_back(transformed_path_pose);
+  }
+  return transformed_path;
+}
+
+
 Eigen::VectorXd PathManager::computeReferencePath(
   const geometry_msgs::msg::PoseStamped& robot_pose)
 {
-  // Transform Robot pose into Path frame
-  geometry_msgs::msg::PoseStamped robot_pose_path_frame;
-  tf_buffer_->transform(
-    robot_pose, robot_pose_path_frame, global_path_.header.frame_id,
-    tf2::durationFromSec(params_->transform_tolerance));
+  // Transform Robot pose (base_frame) into Path frame (map)
+  // geometry_msgs::msg::PoseStamped robot_pose_path_frame;
+  // tf_buffer_->transform(
+  //   robot_pose, robot_pose_path_frame, global_path_.header.frame_id,
+  //   tf2::durationFromSec(params_->transform_tolerance));
 
-  int ref_wp_idx = findReferenceWaypointIndex(robot_pose_path_frame);
+  auto transformed_path = transformGlobalPath(robot_pose);
 
-  auto projection_point = findProjectionPoint(robot_pose_path_frame, ref_wp_idx);
+  int ref_wp_idx = findReferenceWaypointIndex(transformed_path, robot_pose);
+
+  auto projection_point = findProjectionPoint(transformed_path, robot_pose, ref_wp_idx);
   projection_point_publisher_->publish(projection_point);
 
   double arc_len_predict = params_->max_lin_vel * params_->dt;
@@ -55,14 +81,14 @@ Eigen::VectorXd PathManager::computeReferencePath(
   while(arc_len_path_cum.back() < arc_len_predict_total && wp_idx < waypoints_num_ - 1){
     double dx, dy;
     if(wp_idx == ref_wp_idx){
-      dx = global_path_.poses[wp_idx + 1].pose.position.x - projection_point.pose.position.x;
-      dy = global_path_.poses[wp_idx + 1].pose.position.y - projection_point.pose.position.y;
+      dx = transformed_path.poses[wp_idx + 1].pose.position.x - projection_point.pose.position.x;
+      dy = transformed_path.poses[wp_idx + 1].pose.position.y - projection_point.pose.position.y;
     }else{
-      dx = global_path_.poses[wp_idx + 1].pose.position.x - global_path_.poses[wp_idx].pose.position.x;
-      dy = global_path_.poses[wp_idx + 1].pose.position.y - global_path_.poses[wp_idx].pose.position.y;
+      dx = transformed_path.poses[wp_idx + 1].pose.position.x - transformed_path.poses[wp_idx].pose.position.x;
+      dy = transformed_path.poses[wp_idx + 1].pose.position.y - transformed_path.poses[wp_idx].pose.position.y;
     }
     arc_len_path_cum.push_back(arc_len_path_cum.back() + std::hypot(dx, dy));
-    pruned_path.poses.push_back(global_path_.poses[wp_idx + 1]);
+    pruned_path.poses.push_back(transformed_path.poses[wp_idx + 1]);
     wp_idx++;
   }
 
@@ -127,32 +153,31 @@ Eigen::VectorXd PathManager::computeReferencePath(
     theta_refs.push_back(theta_refs.back());
   }
 
-  // Transform Reference path into Base frame
+  // Transform Reference path (map) into Base frame (base_frame) 
   reference_path_.resize(params_->prediction_horizon * params_->nx);
   reference_path_.setZero();
+
+  geometry_msgs::msg::PoseStamped ref_pose;
+  ref_pose.header.frame_id = params_->robot_base_frame;
+  ref_pose.header.stamp = clock_->now();
+  // geometry_msgs::msg::PoseStamped pose_base_frame;
   tf2::Quaternion q;
-
   for(int i = 0; i < params_->prediction_horizon; i++){
-    geometry_msgs::msg::PoseStamped pose_path_frame;
-    pose_path_frame.header.frame_id = global_path_.header.frame_id;
-    pose_path_frame.header.stamp = clock_->now();
-
-    pose_path_frame.pose.position.x = x_refs[i];
-    pose_path_frame.pose.position.y = y_refs[i];
+    ref_pose.pose.position.x = x_refs[i];
+    ref_pose.pose.position.y = y_refs[i];
     q.setRPY(0, 0, theta_refs[i]);
-    pose_path_frame.pose.orientation = tf2::toMsg(q);
+    ref_pose.pose.orientation = tf2::toMsg(q);
 
-    geometry_msgs::msg::PoseStamped pose_base_frame;
-    tf_buffer_->transform(
-      pose_path_frame, 
-      pose_base_frame, 
-      params_->robot_base_frame,
-      tf2::durationFromSec(params_->transform_tolerance));
+    // tf_buffer_->transform(
+    //   ref_pose, 
+    //   pose_base_frame, 
+    //   params_->robot_base_frame,
+    //   tf2::durationFromSec(params_->transform_tolerance));
 
     reference_path_.segment(i * params_->nx, params_->nx) <<
-      pose_base_frame.pose.position.x,
-      pose_base_frame.pose.position.y,
-      tf2::getYaw(pose_base_frame.pose.orientation);
+      ref_pose.pose.position.x,
+      ref_pose.pose.position.y,
+      tf2::getYaw(ref_pose.pose.orientation);
   }
 
   publishReferencePath(reference_path_);
@@ -162,6 +187,7 @@ Eigen::VectorXd PathManager::computeReferencePath(
 
 
 int PathManager::findReferenceWaypointIndex(
+  const nav_msgs::msg::Path& path,
   const geometry_msgs::msg::PoseStamped& robot_pose)
 {
   int ref_wp_idx = 0;
@@ -169,18 +195,18 @@ int PathManager::findReferenceWaypointIndex(
   for(int i = 0; i < waypoints_num_ - 1; i++){
 
     std::array<double, 2> v_rob = getVectorFromPoints(
-      global_path_.poses[i].pose.position,
+      path.poses[i].pose.position,
       robot_pose.pose.position);
 
     std::array<double, 2> v_wps = getVectorFromPoints(
-      global_path_.poses[i].pose.position, 
-      global_path_.poses[i + 1].pose.position);
+      path.poses[i].pose.position, 
+      path.poses[i + 1].pose.position);
 
     // Determine direction of robot relative to path
     double ip_rob = std::inner_product(v_rob.begin(), v_rob.end(), v_wps.begin(), 0.0);
     
-    double dx = robot_pose.pose.position.x - global_path_.poses[i].pose.position.x;
-    double dy = robot_pose.pose.position.y - global_path_.poses[i].pose.position.y;
+    double dx = robot_pose.pose.position.x - path.poses[i].pose.position.x;
+    double dy = robot_pose.pose.position.y - path.poses[i].pose.position.y;
     double hypot = std::hypot(dx, dy);
     if (hypot < ref_wp_dist && ip_rob >= 0){
       ref_wp_dist = hypot;
@@ -193,28 +219,29 @@ int PathManager::findReferenceWaypointIndex(
 
 geometry_msgs::msg::PoseStamped 
 PathManager::findProjectionPoint(
+  const nav_msgs::msg::Path& path,
   const geometry_msgs::msg::PoseStamped& robot_pose,
   int ref_wp_idx)
 {
   geometry_msgs::msg::PoseStamped projection_point;
-  projection_point.header.frame_id = global_path_.header.frame_id;
+  projection_point.header.frame_id = path.header.frame_id;
   projection_point.header.stamp = clock_->now();
 
   std::array<double, 2> v_rob = getVectorFromPoints(
-    global_path_.poses[ref_wp_idx].pose.position, 
+    path.poses[ref_wp_idx].pose.position, 
     robot_pose.pose.position);
   
   std::array<double, 2> v_wps = getVectorFromPoints(
-    global_path_.poses[ref_wp_idx].pose.position, 
-    global_path_.poses[ref_wp_idx + 1].pose.position);
+    path.poses[ref_wp_idx].pose.position, 
+    path.poses[ref_wp_idx + 1].pose.position);
 
   double ip_rob = std::inner_product(v_rob.begin(), v_rob.end(), v_wps.begin(), 0.0);
   double ip_wp = std::inner_product(v_wps.begin(), v_wps.end(), v_wps.begin(), 0.0);
   double ratio = ip_rob / ip_wp;
-  double x_gp_i0 = global_path_.poses[ref_wp_idx].pose.position.x;
-  double y_gp_i0 = global_path_.poses[ref_wp_idx].pose.position.y;
-  double x_gp_i1 = global_path_.poses[ref_wp_idx + 1].pose.position.x;
-  double y_gp_i1 = global_path_.poses[ref_wp_idx + 1].pose.position.y;
+  double x_gp_i0 = path.poses[ref_wp_idx].pose.position.x;
+  double y_gp_i0 = path.poses[ref_wp_idx].pose.position.y;
+  double x_gp_i1 = path.poses[ref_wp_idx + 1].pose.position.x;
+  double y_gp_i1 = path.poses[ref_wp_idx + 1].pose.position.y;
 
   projection_point.pose.position.x = lerp(x_gp_i0, x_gp_i1, ratio);
   projection_point.pose.position.y = lerp(y_gp_i0, y_gp_i1, ratio);
