@@ -43,20 +43,15 @@ geometry_msgs::msg::TwistStamped MPCController::computeVelocityCommands(
   const geometry_msgs::msg::Twist& robot_velocity,
   nav2_core::GoalChecker* /*goal_checker*/)
 {
-  // nav_msgs::msg::Path transformed_global_path = path_manager_.transformPath(robot_pose);
-  Eigen::VectorXd X_ref = path_manager_.computeReferencePath(robot_pose);
-
-  // geometry_msgs::msg::PoseStamped robot_pose_base_frame;
-  // robot_pose_base_frame.header.frame_id = params_->robot_base_frame;
-  // robot_pose_base_frame.header.stamp = robot_pose.header.stamp;
-  // robot_pose_base_frame.pose.orientation.w = 1.0;
-
   const Pose2d robot_2d_pose{
     robot_pose.pose.position.x,
     robot_pose.pose.position.y,
     tf2::getYaw(robot_pose.pose.orientation)
   };
   double robot_lin_vel = robot_velocity.linear.x;
+
+  nav_msgs::msg::Path reference_path = path_manager_.computeReferencePath(robot_pose);
+  Eigen::VectorXd X_ref = path_manager_.convertPathMsgToEigenVector(reference_path);
 
   auto [cmd_lin_vel, cmd_ang_vel] = mpc_.computeControl(robot_2d_pose, robot_lin_vel, X_ref);
 
@@ -65,8 +60,12 @@ geometry_msgs::msg::TwistStamped MPCController::computeVelocityCommands(
   cmd_vel.twist.linear.x = cmd_lin_vel;
   cmd_vel.twist.angular.z = cmd_ang_vel;
 
+  path_manager_.publishReferencePath(reference_path);
+
   Eigen::VectorXd optimal_trajectory = mpc_.getOptimalTrajectory();
-  path_manager_.publishOptimalTrajectory(optimal_trajectory);
+  nav_msgs::msg::Path optimal_trajectory_msg = path_manager_.convertEigenVectorToPathMsg(
+    optimal_trajectory, robot_pose.header.frame_id);
+  path_manager_.publishOptimalTrajectory(optimal_trajectory_msg);
 
   return cmd_vel;
 }
