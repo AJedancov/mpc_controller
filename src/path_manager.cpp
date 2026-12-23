@@ -281,6 +281,8 @@ PathManager::convertEigenVectorToPathMsg(
   tf2::Quaternion q;
 
   for(int i = 0; i < params_->prediction_horizon; i++){
+    path_msg.poses[i].header.frame_id = frame_id;
+    path_msg.poses[i].header.stamp = clock_->now();
     path_msg.poses[i].pose.position.x = path[i * params_->nx];
     path_msg.poses[i].pose.position.y = path[i * params_->nx + 1];
     q.setRPY(0, 0, path[i * params_->nx + 2]);
