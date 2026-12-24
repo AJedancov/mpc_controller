@@ -72,6 +72,11 @@ private:
     Eigen::VectorXd& state_vector, 
     const int& state_ordinal_number,
     const int& horizon);
+
+  Eigen::VectorXd rolloutModel(
+    const Eigen::VectorXd& state,
+    const Eigen::VectorXd& control,
+    const double& dt);
 };
 
 #endif // SYSTEM_MODELS_HPP_

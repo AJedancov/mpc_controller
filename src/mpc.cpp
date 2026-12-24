@@ -163,7 +163,7 @@ std::pair<double, double> MPC::computeControl(
     u_optimal_ = qp_optimal_solution;
   }
 
-  X_pred_ = propagateSystemState(A_stacked_, B_stacked_, X_init_, u_optimal_);
+  X_pred_ = rolloutModel(X_init_, u_optimal_, params_->dt);
 
   // Apply only first control input
   double cmd_lin_vel = u_optimal_[0];
@@ -273,4 +273,29 @@ void MPC::normalizeAngles(
       angle += 2 * M_PI;
     }
   }
+}
+
+
+Eigen::VectorXd MPC::rolloutModel(
+  const Eigen::VectorXd& X0,
+  const Eigen::VectorXd& U,
+  const double& dt)
+{
+  int nx = 3;
+  int nu = 2;
+  int horizon = U.size() / nu;
+  Eigen::VectorXd X_pred(nx * horizon);
+  Eigen::Vector3d X = X0;
+
+  for (int step = 0; step < horizon; step++) {
+    const double v = U(step * nu);
+    const double w = U(step * nu + 1);
+
+    X(0) += dt * v * std::cos(X(2));
+    X(1) += dt * v * std::sin(X(2));
+    X(2) += dt * w;
+
+    X_pred.segment(step * nx, nx) = X;
+  }
+  return X_pred;
 }
