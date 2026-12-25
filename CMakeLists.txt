@@ -23,22 +23,6 @@ find_package(osqp REQUIRED)
 
 set(library_name mpc_controller)
 
-set(dependencies
-  rclcpp
-  nav2_common
-  nav2_core
-  nav2_util
-  nav2_costmap_2d
-  geometry_msgs
-  nav_msgs
-  nav2_msgs
-  pluginlib
-  tf2
-  tf2_geometry_msgs
-  tf2_ros
-  Eigen3
-)
-
 add_library(${library_name} SHARED
   src/mpc_controller.cpp
   src/mpc.cpp
@@ -53,8 +37,29 @@ target_include_directories(${library_name}
     "$<INSTALL_INTERFACE:include/${PROJECT_NAME}>"
 )
 
-ament_target_dependencies(${library_name} PUBLIC ${dependencies})
-target_link_libraries(${library_name} PUBLIC osqp::osqp)
+# Use ament_target_dependencies() for Nav2 packages that do not export
+# CMake targets (variable-based dependency mechanism).
+ament_target_dependencies(${library_name}
+  PUBLIC
+    nav2_core
+    nav2_msgs
+)
+
+# Use target_link_libraries() for dependencies that export CMake targets.
+target_link_libraries(${library_name}
+  PUBLIC
+    rclcpp::rclcpp
+    pluginlib::pluginlib
+    tf2::tf2
+    tf2_ros::tf2_ros
+    tf2_geometry_msgs::tf2_geometry_msgs
+    geometry_msgs::geometry_msgs
+    nav_msgs::nav_msgs
+    nav2_util::nav2_util_core
+    nav2_costmap_2d::nav2_costmap_2d_core
+    Eigen3::Eigen
+    osqp::osqp
+)
 
 pluginlib_export_plugin_description_file(
   nav2_core
