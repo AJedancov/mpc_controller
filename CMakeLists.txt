@@ -21,6 +21,8 @@ find_package(tf2_ros REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(osqp REQUIRED)
 
+set(library_name mpc_controller)
+
 set(dependencies
   rclcpp
   nav2_common
@@ -37,9 +39,7 @@ set(dependencies
   Eigen3
 )
 
-include_directories(include)
-
-add_library(mpc_controller SHARED
+add_library(${library_name} SHARED
   src/mpc_controller.cpp
   src/mpc.cpp
   src/path_manager.cpp
@@ -47,15 +47,21 @@ add_library(mpc_controller SHARED
   src/qp_problem.cpp
 )
 
-ament_target_dependencies(mpc_controller PUBLIC ${dependencies})
-target_link_libraries(mpc_controller PUBLIC osqp::osqp)
+target_include_directories(${library_name}
+  PUBLIC
+    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
+    "$<INSTALL_INTERFACE:include/${PROJECT_NAME}>"
+)
+
+ament_target_dependencies(${library_name} PUBLIC ${dependencies})
+target_link_libraries(${library_name} PUBLIC osqp::osqp)
 
 pluginlib_export_plugin_description_file(
   nav2_core
   config/mpc_controller_descr.xml
 )
 
-install(TARGETS mpc_controller
+install(TARGETS ${library_name}
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION bin
