@@ -6,10 +6,10 @@
 
 /**
  * @brief Scoped RAII timer that logs elapsed wall time via rclcpp.
- * 
- * Starts timing on construction and records the elapsed time on destruction 
+ *
+ * Starts timing on construction and records the elapsed time on destruction
  * (i.e., when the enclosing scope ends).
- * 
+ *
  * Usage:
  * ```
  * #include "mpc_controller/utils/timer.hpp"
@@ -21,7 +21,7 @@
  */
 class Timer{
 public:
-  Timer(const std::string & logger_name = "Timer"): 
+  Timer(const std::string & logger_name = "Timer"):
     logger_(rclcpp::get_logger(logger_name)),
     start_timepoint_(std::chrono::high_resolution_clock::now())
   {}

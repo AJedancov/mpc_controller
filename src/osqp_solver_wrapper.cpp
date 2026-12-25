@@ -28,9 +28,9 @@ void osqp::OSQPSolverWrapper::setup(
     H_csc_.nonZeros(),
     H_csc_.valuePtr(),      // Values
     H_csc_.innerIndexPtr(), // Row indices
-    H_csc_.outerIndexPtr()  // Pointers 
+    H_csc_.outerIndexPtr()  // Pointers
   );
-  
+
   D.triangularView<Eigen::StrictlyLower>().setZero();
   D_csc_ = D.sparseView();
   D_osqp_csc_ = OSQPCscMatrix_new(
@@ -50,13 +50,13 @@ void osqp::OSQPSolverWrapper::setup(
 
   osqp_setup(
     &osqp_solver_,
-    H_osqp_csc_, 
-    f_osqp_, 
-    D_osqp_csc_, 
-    lb_osqp_, 
-    ub_osqp_, 
+    H_osqp_csc_,
+    f_osqp_,
+    D_osqp_csc_,
+    lb_osqp_,
+    ub_osqp_,
     number_constraints_,
-    number_variables_, 
+    number_variables_,
     settings_);
 }
 

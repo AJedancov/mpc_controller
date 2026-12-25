@@ -6,7 +6,7 @@
 #define PARAMETERS_MANAGER_HPP_
 
 
-struct Parameters{ 
+struct Parameters{
   double dt = 0.0;
   double max_lin_vel = 0.0;
   double min_lin_vel = 0.0;
@@ -83,7 +83,7 @@ private:
   std::vector<double> state_weights_diag{10, 10, 10};
   std::vector<double> state_weights_term_diag{10, 10, 10};
   std::vector<double> control_weights_diag{0.1, 0.1};
-  
+
   rclcpp::node_interfaces::PostSetParametersCallbackHandle::SharedPtr params_callback_handle_;
 
   rcl_interfaces::msg::SetParametersResult updateParametersCallback(const std::vector<rclcpp::Parameter> &params){

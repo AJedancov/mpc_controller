@@ -15,10 +15,10 @@ void PathManager::configure(
     "projection_point",
     10);
   reference_path_publisher_ = node_->create_publisher<nav_msgs::msg::Path>(
-    "reference_path", 
+    "reference_path",
     10);
   optimal_trajectory_publisher_ = node_->create_publisher<nav_msgs::msg::Path>(
-    "optimal_trajectory", 
+    "optimal_trajectory",
     10);
 }
 
@@ -58,7 +58,7 @@ nav_msgs::msg::Path PathManager::computeReferencePath(
 {
   nav_msgs::msg::Path path_in_odom_frame;
   transformPath(
-    global_path_, path_in_odom_frame, 
+    global_path_, path_in_odom_frame,
     robot_pose.header.frame_id,
     params_->transform_tolerance
   );
@@ -74,7 +74,7 @@ nav_msgs::msg::Path PathManager::computeReferencePath(
   nav_msgs::msg::Path pruned_path; // prunePath(ref_wp_idx, projection_point)
   pruned_path.header = path_in_odom_frame.header;
   pruned_path.poses.push_back(projection_point);
-  
+
   std::vector<double> arc_len_path_cum;
   arc_len_path_cum.push_back(0.0);
   int wp_idx = ref_wp_idx;
@@ -93,7 +93,7 @@ nav_msgs::msg::Path PathManager::computeReferencePath(
   }
 
   double arc_len_path_total = arc_len_path_cum.back();
-  
+
   bool reached_last_waypoint = false;
   if(arc_len_predict_total > arc_len_path_total){
     arc_len_predict = arc_len_path_total / params_->prediction_horizon;
@@ -118,14 +118,14 @@ nav_msgs::msg::Path PathManager::computeReferencePath(
       arc_len_path_idx++;
     }
 
-    double ratio = (arc_len_predict_cum[arc_len_predict_idx] - arc_len_path_cum[arc_len_path_idx - 1]) / 
+    double ratio = (arc_len_predict_cum[arc_len_predict_idx] - arc_len_path_cum[arc_len_path_idx - 1]) /
       (arc_len_path_cum[arc_len_path_idx] - arc_len_path_cum[arc_len_path_idx - 1]);
-    
+
     double x_k0 = pruned_path.poses[arc_len_path_idx - 1].pose.position.x;
     double x_k1 = pruned_path.poses[arc_len_path_idx].pose.position.x;
     double x_ref = lerp(x_k0, x_k1, ratio);
     x_refs.push_back(x_ref);
-    
+
     double y_k0 = pruned_path.poses[arc_len_path_idx - 1].pose.position.y;
     double y_k1 = pruned_path.poses[arc_len_path_idx].pose.position.y;
     double y_ref = lerp(y_k0, y_k1, ratio);
@@ -137,7 +137,7 @@ nav_msgs::msg::Path PathManager::computeReferencePath(
 
   std::vector<double> theta_refs;
   theta_refs.reserve(x_refs.size());
-  
+
   for(int i = 0; i < params_->prediction_horizon - 1; i++){
     double dx_ref = 0.0;
     double dy_ref = 0.0;
@@ -182,12 +182,12 @@ int PathManager::findReferenceWaypointIndex(
       robot_pose.pose.position);
 
     std::array<double, 2> v_wps = getVectorFromPoints(
-      path.poses[i].pose.position, 
+      path.poses[i].pose.position,
       path.poses[i + 1].pose.position);
 
     // Determine direction of robot relative to path
     double ip_rob = std::inner_product(v_rob.begin(), v_rob.end(), v_wps.begin(), 0.0);
-    
+
     double dx = robot_pose.pose.position.x - path.poses[i].pose.position.x;
     double dy = robot_pose.pose.position.y - path.poses[i].pose.position.y;
     double hypot = std::hypot(dx, dy);
@@ -200,7 +200,7 @@ int PathManager::findReferenceWaypointIndex(
 }
 
 
-geometry_msgs::msg::PoseStamped 
+geometry_msgs::msg::PoseStamped
 PathManager::findProjectionPoint(
   const nav_msgs::msg::Path& path,
   const geometry_msgs::msg::PoseStamped& robot_pose,
@@ -211,11 +211,11 @@ PathManager::findProjectionPoint(
   projection_point.header.stamp = clock_->now();
 
   std::array<double, 2> v_rob = getVectorFromPoints(
-    path.poses[ref_wp_idx].pose.position, 
+    path.poses[ref_wp_idx].pose.position,
     robot_pose.pose.position);
-  
+
   std::array<double, 2> v_wps = getVectorFromPoints(
-    path.poses[ref_wp_idx].pose.position, 
+    path.poses[ref_wp_idx].pose.position,
     path.poses[ref_wp_idx + 1].pose.position);
 
   double ip_rob = std::inner_product(v_rob.begin(), v_rob.end(), v_wps.begin(), 0.0);
@@ -248,11 +248,11 @@ void PathManager::publishReferencePath(
 }
 
 
-nav_msgs::msg::Path 
+nav_msgs::msg::Path
 PathManager::convertEigenVectorToPathMsg(
   const Eigen::VectorXd& path,
   const std::string& frame_id)
-{ 
+{
   nav_msgs::msg::Path path_msg;
   path_msg.poses.resize(params_->prediction_horizon);
   path_msg.header.frame_id = frame_id;
@@ -274,11 +274,11 @@ PathManager::convertEigenVectorToPathMsg(
 Eigen::VectorXd
 PathManager::convertPathMsgToEigenVector(
   const nav_msgs::msg::Path& path_msg)
-{ 
+{
   Eigen::VectorXd path;
   path.resize(params_->prediction_horizon * params_->nx);
   for(int i = 0; i < params_->prediction_horizon; i++){
-    path.segment(i * params_->nx, params_->nx) << 
+    path.segment(i * params_->nx, params_->nx) <<
       path_msg.poses[i].pose.position.x,
       path_msg.poses[i].pose.position.y,
       tf2::getYaw(path_msg.poses[i].pose.orientation);

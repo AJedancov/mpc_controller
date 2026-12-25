@@ -39,7 +39,7 @@ set(dependencies
 
 include_directories(include)
 
-add_library(mpc_controller SHARED 
+add_library(mpc_controller SHARED
   src/mpc_controller.cpp
   src/mpc.cpp
   src/path_manager.cpp

@@ -6,7 +6,7 @@ namespace mpc_controller
 
 void MPCController::configure(
   const rclcpp_lifecycle::LifecycleNode::WeakPtr& parent,
-  std::string name, 
+  std::string name,
   const std::shared_ptr<tf2_ros::Buffer> tf_buffer,
   const std::shared_ptr<nav2_costmap_2d::Costmap2DROS> costmap_ros)
 {
@@ -16,7 +16,7 @@ void MPCController::configure(
   clock_ = node_->get_clock();
   tf_buffer_ = tf_buffer;
   plugin_name_ = name;
-  
+
   parameters_manager_.configure(parent, name);
   params_ = parameters_manager_.get_parameters();
   path_manager_.configure(parent, params_, tf_buffer_);

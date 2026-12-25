@@ -52,7 +52,7 @@ private:
   rclcpp::Clock::SharedPtr clock_;
   std::shared_ptr<tf2_ros::Buffer> tf_buffer_;
   const Parameters* params_;
-  
+
   std::shared_ptr<rclcpp::Publisher<geometry_msgs::msg::PoseStamped>> projection_point_publisher_;
   std::shared_ptr<rclcpp::Publisher<nav_msgs::msg::Path>> reference_path_publisher_;
   std::shared_ptr<rclcpp::Publisher<nav_msgs::msg::Path>> optimal_trajectory_publisher_;
@@ -66,7 +66,7 @@ private:
   geometry_msgs::msg::PoseStamped findProjectionPoint(
     const nav_msgs::msg::Path& path,
     const geometry_msgs::msg::PoseStamped& robot_pose, int ref_wp_idx);
-  
+
   template<typename TypeT>
   inline TypeT lerp(TypeT first_point, TypeT second_point, TypeT ratio){
     return first_point + ratio * (second_point - first_point);

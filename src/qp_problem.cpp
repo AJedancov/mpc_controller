@@ -14,7 +14,7 @@ void QPProblem::configure(const Parameters *params)
 
 void QPProblem::update(
   const Eigen::MatrixXd& B,
-  const Eigen::VectorXd& state_error, 
+  const Eigen::VectorXd& state_error,
   const Eigen::MatrixXd& Q,
   const Eigen::MatrixXd& R,
   const Eigen::VectorXd& lower_bound,

@@ -109,10 +109,10 @@ Quick guide to building and installing OSQP from source on Linux:
     ```shell
     ros2 topic pub --once /initialpose geometry_msgs/msg/PoseWithCovarianceStamped \
     "{
-        header: {frame_id: map}, 
+        header: {frame_id: map},
         pose: {
             pose: {
-                position: {x: -2.0, y: -0.5, z: 0.0}, 
+                position: {x: -2.0, y: -0.5, z: 0.0},
                 orientation: {x: 0.0, y: 0.0, z: 0.0, w: 1.0}
             }
         }
@@ -125,9 +125,9 @@ Quick guide to building and installing OSQP from source on Linux:
     ros2 action send_goal --feedback /navigate_to_pose nav2_msgs/action/NavigateToPose \
     "{
         pose: {
-            header: {frame_id: map}, 
+            header: {frame_id: map},
             pose: {
-                position: {x: 0.5, y: 0.5, z: 0.0}, 
+                position: {x: 0.5, y: 0.5, z: 0.0},
                 orientation: {x: 0.0, y: 0.0, z: 0.0, w: 1.0}
             }
         }
@@ -136,7 +136,7 @@ Quick guide to building and installing OSQP from source on Linux:
 
 
 ## License
-This project is licensed under the [MIT License](./LICENSE.md).  
+This project is licensed under the [MIT License](./LICENSE.md).
 
 [ros2-jazzy-badge]: https://img.shields.io/badge/ROS2-Jazzy-blue
 [mit-license-badge]: https://img.shields.io/badge/License-MIT-green.svg

@@ -19,7 +19,7 @@ public:
     const Eigen::VectorXd& path);
 
   Eigen::VectorXd getOptimalTrajectory();
-  
+
 private:
   const Parameters* params_;
 
@@ -31,7 +31,7 @@ private:
   Eigen::MatrixXd A_;
   Eigen::MatrixXd B_;
   Eigen::MatrixXd C_;
-  
+
   Eigen::MatrixXd A_stacked_;
   Eigen::MatrixXd B_stacked_;
 
@@ -48,18 +48,18 @@ private:
   void updateState(const Pose2d& robot_pose, const double& lin_vel);
 
   Eigen::MatrixXd stackMatrixA(
-    const Eigen::MatrixXd& A, 
-    const Eigen::MatrixXd& C, 
+    const Eigen::MatrixXd& A,
+    const Eigen::MatrixXd& C,
     const int& factor);
-  
+
   Eigen::MatrixXd stackMatrixB(
-    const Eigen::MatrixXd& A, 
-    const Eigen::MatrixXd& B, 
-    const Eigen::MatrixXd& C, 
+    const Eigen::MatrixXd& A,
+    const Eigen::MatrixXd& B,
+    const Eigen::MatrixXd& C,
     const int& factor);
 
   Eigen::MatrixXd stackWeightMatrix(
-    const Eigen::MatrixXd& matrix, 
+    const Eigen::MatrixXd& matrix,
     const int& factor);
 
   Eigen::VectorXd propagateSystemState(
@@ -69,7 +69,7 @@ private:
     const Eigen::VectorXd& u);
 
   void normalizeAngles(
-    Eigen::VectorXd& state_vector, 
+    Eigen::VectorXd& state_vector,
     const int& state_ordinal_number,
     const int& horizon);
 

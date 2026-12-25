@@ -16,9 +16,9 @@ void MPC::configure(const Parameters* params)
   C_.resize(params_->ny, params_->nx);
 
   A_stacked_.resize(params_->prediction_horizon * params_->ny, params_->nx);
-  B_stacked_.resize(params_->prediction_horizon * params_->ny, 
+  B_stacked_.resize(params_->prediction_horizon * params_->ny,
     params_->prediction_horizon * params_->nu);
-  
+
   Q_.resize(params_->ny, params_->ny);
   Q_term_.resize(params_->ny, params_->ny);
   R_.resize(params_->nu, params_->nu);
@@ -53,7 +53,7 @@ void MPC::updateState(const Pose2d& pose, const double& lin_vel)
   B_ << b11, 0,
         b21, 0,
         0, params_->dt;
-  
+
   C_.setIdentity(params_->ny, params_->nx);
 
   std::vector<double> q = params_->state_weights_diag;
@@ -70,9 +70,9 @@ void MPC::updateState(const Pose2d& pose, const double& lin_vel)
     // === Input increment model ===
     // [x_k+1] = [A B]*[x_k  ]+[B]*delta_u
     // [u_k]     [0 I] [u_k-1] [I]
-    // 
+    //
     // y_k = [C 0]*[x_k  ]
-    //             [u_K-1] 
+    //             [u_K-1]
 
     int A_rows = A_.rows();
     int A_cols = A_.cols();
@@ -125,18 +125,18 @@ std::pair<double, double> MPC::computeControl(
 
   int predict_step = params_->prediction_horizon - 1;
   Q_stacked.block(
-    predict_step * Q_.rows(), predict_step * Q_.cols(), 
+    predict_step * Q_.rows(), predict_step * Q_.cols(),
     Q_.rows(), Q_.cols()) = Q_term_;
 
 
   Eigen::VectorXd lower_bound_stacked = lower_bound_constraints_.replicate(params_->prediction_horizon, 1);
   Eigen::VectorXd upper_bound_stacked = upper_bound_constraints_.replicate(params_->prediction_horizon, 1);
-  
+
   if(params_->use_input_increment){
     lower_bound_stacked -= u_last_;
     upper_bound_stacked -= u_last_;
   }
- 
+
   // ==================
   // === QP problem ===
   // ==================
@@ -145,15 +145,15 @@ std::pair<double, double> MPC::computeControl(
   normalizeAngles(state_error, state_ordinal_number, params_->prediction_horizon);
 
   qp_problem_.update(
-    B_stacked_, 
+    B_stacked_,
     state_error,
     Q_stacked,
     R_stacked,
     lower_bound_stacked,
     upper_bound_stacked);
-  
+
   Eigen::VectorXd qp_optimal_solution = qp_problem_.solve();
-  
+
   if(params_->use_input_increment){
     // To get current control u_k from control increment delta_u: u_k = u_k-1 + delta_u
     u_optimal_ = u_last_ + qp_optimal_solution;
@@ -175,7 +175,7 @@ std::pair<double, double> MPC::computeControl(
 
 Eigen::MatrixXd MPC::stackMatrixA(
   const Eigen::MatrixXd& A,
-  const Eigen::MatrixXd& C, 
+  const Eigen::MatrixXd& C,
   const int& horizon)
 {
   int A_rows = A.rows();
@@ -199,7 +199,7 @@ Eigen::MatrixXd MPC::stackMatrixA(
 Eigen::MatrixXd MPC::stackMatrixB(
   const Eigen::MatrixXd& A,
   const Eigen::MatrixXd& B,
-  const Eigen::MatrixXd& C, 
+  const Eigen::MatrixXd& C,
   const int& horizon)
 {
   int A_rows = A.rows();
@@ -210,7 +210,7 @@ Eigen::MatrixXd MPC::stackMatrixB(
 
   int B_cols = B.cols();
   Eigen::MatrixXd B_blk(
-    horizon * C_rows, 
+    horizon * C_rows,
     horizon * B_cols);
   B_blk.setZero();
   for(int state_step = 0; state_step < horizon; state_step++){
@@ -227,7 +227,7 @@ Eigen::MatrixXd MPC::stackMatrixB(
 
 
 Eigen::MatrixXd MPC::stackWeightMatrix(
-  const Eigen::MatrixXd& matrix, 
+  const Eigen::MatrixXd& matrix,
   const int& horizon)
 {
   int matrix_rows = matrix.rows();
@@ -236,7 +236,7 @@ Eigen::MatrixXd MPC::stackWeightMatrix(
   matrix_blk.setZero();
   for(int predict_step = 0; predict_step < horizon; predict_step++){
     matrix_blk.block(
-      predict_step * matrix_rows, predict_step * matrix_cols, 
+      predict_step * matrix_rows, predict_step * matrix_cols,
       matrix_rows, matrix_cols) = matrix;
   }
   return matrix_blk;
@@ -259,7 +259,7 @@ Eigen::VectorXd MPC::getOptimalTrajectory(){
 
 
 void MPC::normalizeAngles(
-  Eigen::VectorXd& state_vector, 
+  Eigen::VectorXd& state_vector,
   const int& state_ordinal_number,
   const int& horizon)
 {
@@ -268,7 +268,7 @@ void MPC::normalizeAngles(
     double& angle = state_vector[predict_step * state_vector_size + state_ordinal_number];
     if(angle > M_PI){
       angle -= 2 * M_PI;
-    }  
+    }
     if(angle < -M_PI){
       angle += 2 * M_PI;
     }

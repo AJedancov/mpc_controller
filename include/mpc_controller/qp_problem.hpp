@@ -14,7 +14,7 @@ public:
 
   void update(
     const Eigen::MatrixXd& B,
-    const Eigen::VectorXd& state_error, 
+    const Eigen::VectorXd& state_error,
     const Eigen::MatrixXd& Q,
     const Eigen::MatrixXd& R,
     const Eigen::VectorXd& lower_bound,
@@ -30,7 +30,7 @@ private:
 
   // Linear term
   Eigen::VectorXd f_;
-  
+
   // Constraints matrix
   Eigen::MatrixXd D_;
 
