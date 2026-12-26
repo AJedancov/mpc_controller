@@ -7,7 +7,8 @@
 #ifndef SYSTEM_MODELS_HPP_
 #define SYSTEM_MODELS_HPP_
 
-using Pose2d = Eigen::Vector3d; // (x, y, yaw)
+using State = Eigen::Vector3d; // (x, y, theta)
+using Control = Eigen::Vector2d; // (v, w)
 
 class MPC{
 public:
@@ -15,8 +16,8 @@ public:
   void configure(const Parameters* params);
 
   std::pair<double, double> computeControl(
-    const Pose2d& pose,
-    const double& lin_vel,
+    const State& X0,
+    const Control& U0,
     const Eigen::VectorXd& path);
 
   Eigen::VectorXd getOptimalTrajectory();
@@ -27,7 +28,7 @@ private:
   QPProblem qp_problem_;
   UnicycleModel model_;
 
-  Eigen::VectorXd X_init_;
+  Eigen::VectorXd X0_;
   Eigen::VectorXd X_pred_;
 
   Eigen::MatrixXd A_;
@@ -47,7 +48,7 @@ private:
   Eigen::VectorXd u_optimal_;
   Eigen::VectorXd u_last_;
 
-  void updateState(const Pose2d& robot_pose, const double& lin_vel);
+  void updateState(const State& X0, const Control& U0);
 
   Eigen::MatrixXd stackMatrixA(
     const Eigen::MatrixXd& A,

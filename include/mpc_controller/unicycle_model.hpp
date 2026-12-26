@@ -12,8 +12,16 @@ public:
 
   using State = Eigen::Vector<double, X_dim>;
   using Control = Eigen::Vector<double, U_dim>;
+  using MatrixA = Eigen::Matrix<double, X_dim, X_dim>;
+  using MatrixB = Eigen::Matrix<double, X_dim, U_dim>;
+
+  struct Linearization {
+    MatrixA A;
+    MatrixB B;
+  };
 
   State step(const State& X_k0, const Control& U_k0, const double& dt);
+  Linearization linearize(const State& X0, const Control& U, const double& dt);
   Eigen::VectorXd rollout(const State& X0, const Eigen::VectorXd& UN, const double& dt);
 };
 

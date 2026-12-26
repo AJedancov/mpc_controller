@@ -7,7 +7,7 @@ void MPC::configure(const Parameters* params)
 
   qp_problem_.configure(params_);
 
-  X_init_.resize(params_->nx);
+  X0_.resize(params_->nx);
   X_pred_.resize(params_->prediction_horizon * params_->nx);
 
   // Set matrix dimensions
@@ -33,27 +33,14 @@ void MPC::configure(const Parameters* params)
 }
 
 
-void MPC::updateState(const Pose2d& pose, const double& lin_vel)
+void MPC::updateState(const State& X0, const Control& U0)
 {
-  X_init_.resize(params_->nx);
-  X_init_ = pose;
+  X0_.resize(params_->nx);
+  X0_ = X0;
 
-  // Define system dynamic
-  A_.resize(params_->nx, params_->nx);
-  double yaw = pose(2);
-  double a13 = -1 * lin_vel * std::sin(yaw) * params_->dt;
-  double a23 = lin_vel * std::cos(yaw) * params_->dt;
-  A_ << 1, 0, a13,
-        0, 1, a23,
-        0, 0, 1;
-
-  B_.resize(params_->nx, params_->nu);
-  double b11 = std::cos(yaw) * params_->dt;
-  double b21 = std::sin(yaw) * params_->dt;
-  B_ << b11, 0,
-        b21, 0,
-        0, params_->dt;
-
+  auto lin = model_.linearize(X0, U0, params_->dt);
+  A_ = lin.A;
+  B_ = lin.B;
   C_.setIdentity(params_->ny, params_->nx);
 
   std::vector<double> q = params_->state_weights_diag;
@@ -96,23 +83,23 @@ void MPC::updateState(const Pose2d& pose, const double& lin_vel)
     C_augmented.block(0, 0, C_rows, C_cols) = C_;
 
     Eigen::VectorXd X_augmented(params_->nx + params_->nu);
-    X_augmented.segment(0, params_->nx) = X_init_;
+    X_augmented.segment(0, params_->nx) = X0_;
     X_augmented.segment(params_->nx, params_->nu) << u_last_[0], u_last_[1];
 
     A_ = A_augmented;
     B_ = B_augmented;
     C_ = C_augmented;
-    X_init_ = X_augmented;
+    X0_ = X_augmented;
   }
 }
 
 
 std::pair<double, double> MPC::computeControl(
-  const Pose2d& pose,
-  const double& lin_vel,
+  const State& X0,
+  const Control& U0,
   const Eigen::VectorXd& X_ref)
 {
-  updateState(pose, lin_vel);
+  updateState(X0, U0);
 
   // =======================
   // === System stacking ===
@@ -140,7 +127,7 @@ std::pair<double, double> MPC::computeControl(
   // ==================
   // === QP problem ===
   // ==================
-  Eigen::VectorXd state_error = A_stacked_ * X_init_ - X_ref;
+  Eigen::VectorXd state_error = A_stacked_ * X0_ - X_ref;
   int state_ordinal_number = 2;
   normalizeAngles(state_error, state_ordinal_number, params_->prediction_horizon);
 
@@ -163,7 +150,7 @@ std::pair<double, double> MPC::computeControl(
     u_optimal_ = qp_optimal_solution;
   }
 
-  X_pred_ = model_.rollout(X_init_, u_optimal_, params_->dt);
+  X_pred_ = model_.rollout(X0_, u_optimal_, params_->dt);
 
   // Apply only first control input
   double cmd_lin_vel = u_optimal_[0];

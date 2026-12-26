@@ -43,17 +43,22 @@ geometry_msgs::msg::TwistStamped MPCController::computeVelocityCommands(
   const geometry_msgs::msg::Twist& robot_velocity,
   nav2_core::GoalChecker* /*goal_checker*/)
 {
-  const Pose2d robot_2d_pose{
-    robot_pose.pose.position.x,
-    robot_pose.pose.position.y,
-    tf2::getYaw(robot_pose.pose.orientation)
-  };
-  double robot_lin_vel = robot_velocity.linear.x;
 
   nav_msgs::msg::Path reference_path = path_manager_.computeReferencePath(robot_pose);
   Eigen::VectorXd X_ref = path_manager_.convertPathMsgToEigenVector(reference_path);
 
-  auto [cmd_lin_vel, cmd_ang_vel] = mpc_.computeControl(robot_2d_pose, robot_lin_vel, X_ref);
+  const State X0 {
+    robot_pose.pose.position.x,
+    robot_pose.pose.position.y,
+    tf2::getYaw(robot_pose.pose.orientation)
+  };
+
+  const Control U0 {
+   robot_velocity.linear.x,
+   robot_velocity.angular.z
+  };
+
+  auto [cmd_lin_vel, cmd_ang_vel] = mpc_.computeControl(X0, U0, X_ref);
 
   geometry_msgs::msg::TwistStamped cmd_vel;
   cmd_vel.header = robot_pose.header;
