@@ -1,3 +1,4 @@
+#include "mpc_controller/unicycle_model.hpp"
 #include "mpc_controller/qp_problem.hpp"
 #include "mpc_controller/parameter_manager.hpp"
 #include <Eigen/Core>
@@ -24,6 +25,7 @@ private:
   const Parameters* params_;
 
   QPProblem qp_problem_;
+  UnicycleModel model_;
 
   Eigen::VectorXd X_init_;
   Eigen::VectorXd X_pred_;
@@ -72,11 +74,6 @@ private:
     Eigen::VectorXd& state_vector,
     const int& state_ordinal_number,
     const int& horizon);
-
-  Eigen::VectorXd rolloutModel(
-    const Eigen::VectorXd& state,
-    const Eigen::VectorXd& control,
-    const double& dt);
 };
 
 #endif // SYSTEM_MODELS_HPP_

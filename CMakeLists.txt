@@ -26,6 +26,7 @@ set(library_name mpc_controller)
 add_library(${library_name} SHARED
   src/mpc_controller.cpp
   src/mpc.cpp
+  src/unicycle_model.cpp
   src/path_manager.cpp
   src/osqp_solver_wrapper.cpp
   src/qp_problem.cpp
