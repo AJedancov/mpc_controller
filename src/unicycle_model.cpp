@@ -7,9 +7,14 @@ UnicycleModel::State UnicycleModel::step(
   const double& dt)
 {
   State X_k1;
-  X_k1 << X_k0(0) + dt * U_k0(0) * std::cos(X_k0(2)),
-          X_k0(1) + dt * U_k0(0) * std::sin(X_k0(2)),
-          X_k0(2) + dt * U_k0(1);
+  const double x = X_k0(0);
+  const double y = X_k0(1);
+  const double yaw = X_k0(2);
+  const double linear_velocity = U_k0(0);
+  const double angular_velocity = U_k0(1);
+  X_k1 << x   + dt * linear_velocity * std::cos(yaw),
+          y   + dt * linear_velocity * std::sin(yaw),
+          yaw + dt * angular_velocity;
   return X_k1;
 }
 
