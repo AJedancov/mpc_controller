@@ -277,7 +277,7 @@ PathManager::convert_path_msg_to_eigen_vector(
 {
   Eigen::VectorXd path;
   path.resize(params_->prediction_horizon * params_->nx);
-  for(int i = 0; i < params_->prediction_horizon; i++){
+  for(Eigen::Index i = 0; i < params_->prediction_horizon; i++){
     path.segment(i * params_->nx, params_->nx) <<
       path_msg.poses[i].pose.position.x,
       path_msg.poses[i].pose.position.y,

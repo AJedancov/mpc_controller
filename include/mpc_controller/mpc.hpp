@@ -53,17 +53,17 @@ private:
   Eigen::MatrixXd stack_matrix_A(
     const Eigen::MatrixXd& A,
     const Eigen::MatrixXd& C,
-    const int& factor);
+    const Eigen::Index& factor);
 
   Eigen::MatrixXd stack_matrix_B(
     const Eigen::MatrixXd& A,
     const Eigen::MatrixXd& B,
     const Eigen::MatrixXd& C,
-    const int& factor);
+    const Eigen::Index& factor);
 
   Eigen::MatrixXd stack_weight_matrix(
     const Eigen::MatrixXd& matrix,
-    const int& factor);
+    const Eigen::Index& factor);
 
   Eigen::VectorXd propagate_system_state(
     const Eigen::MatrixXd& A,
@@ -73,8 +73,8 @@ private:
 
   void normalize_angles(
     Eigen::VectorXd& state_vector,
-    const int& state_ordinal_number,
-    const int& horizon);
+    const Eigen::Index& state_ordinal_number,
+    const Eigen::Index& horizon);
 };
 
 #endif // SYSTEM_MODELS_HPP_

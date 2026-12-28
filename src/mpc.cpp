@@ -61,10 +61,10 @@ void MPC::update_state(const State& X0, const Control& U0)
     // y_k = [C 0]*[x_k  ]
     //             [u_K-1]
 
-    int A_rows = A_.rows();
-    int A_cols = A_.cols();
-    int B_rows_number = B_.rows();
-    int B_cols = B_.cols();
+    Eigen::Index A_rows = A_.rows();
+    Eigen::Index A_cols = A_.cols();
+    Eigen::Index B_rows_number = B_.rows();
+    Eigen::Index B_cols = B_.cols();
     Eigen::MatrixXd A_augmented(A_rows + B_cols, A_cols + B_cols);
     A_augmented.setZero();
     A_augmented.block(0, 0, A_rows, A_cols) = A_;
@@ -76,8 +76,8 @@ void MPC::update_state(const State& X0, const Control& U0)
     B_augmented.block(0, 0, B_rows_number, B_cols) = B_;
     B_augmented.block(B_rows_number, 0, B_cols, B_cols).setIdentity();
 
-    int C_rows = C_.rows();
-    int C_cols = C_.cols();
+    Eigen::Index C_rows = C_.rows();
+    Eigen::Index C_cols = C_.cols();
     Eigen::MatrixXd C_augmented(C_rows, C_cols + B_cols);
     C_augmented.setZero();
     C_augmented.block(0, 0, C_rows, C_cols) = C_;
@@ -163,17 +163,17 @@ std::pair<double, double> MPC::compute_control(
 Eigen::MatrixXd MPC::stack_matrix_A(
   const Eigen::MatrixXd& A,
   const Eigen::MatrixXd& C,
-  const int& horizon)
+  const Eigen::Index& horizon)
 {
-  int A_rows = A.rows();
-  int A_cols = A.cols();
-  int C_rows = C.rows();
+  Eigen::Index A_rows = A.rows();
+  Eigen::Index A_cols = A.cols();
+  Eigen::Index C_rows = C.rows();
   Eigen::MatrixXd A_pow(A_rows, A_cols);
   A_pow << A;
 
   Eigen::MatrixXd A_blk(horizon * C_rows, A_cols);
   A_blk.setZero();
-  for(int predict_step = 0; predict_step < horizon; predict_step++){
+  for(Eigen::Index predict_step = 0; predict_step < horizon; predict_step++){
       A_blk.block(
         predict_step * C_rows, 0,
         C_rows, A_cols) = C * A_pow;
@@ -187,22 +187,22 @@ Eigen::MatrixXd MPC::stack_matrix_B(
   const Eigen::MatrixXd& A,
   const Eigen::MatrixXd& B,
   const Eigen::MatrixXd& C,
-  const int& horizon)
+  const Eigen::Index& horizon)
 {
-  int A_rows = A.rows();
-  int A_cols = A.cols();
-  int C_rows = C.rows();
+  Eigen::Index A_rows = A.rows();
+  Eigen::Index A_cols = A.cols();
+  Eigen::Index C_rows = C.rows();
   Eigen::MatrixXd A_pow(A_rows, A_cols);
   A_pow.setZero();
 
-  int B_cols = B.cols();
+  Eigen::Index B_cols = B.cols();
   Eigen::MatrixXd B_blk(
     horizon * C_rows,
     horizon * B_cols);
   B_blk.setZero();
-  for(int state_step = 0; state_step < horizon; state_step++){
+  for(Eigen::Index state_step = 0; state_step < horizon; state_step++){
     A_pow.setIdentity(A_rows, A_cols);
-    for(int predict_step = 0; predict_step < horizon - state_step; predict_step++){
+    for(Eigen::Index predict_step = 0; predict_step < horizon - state_step; predict_step++){
       B_blk.block(
         (predict_step + state_step) * C_rows, state_step * B_cols,
         C_rows, B_cols) = C * A_pow * B;
@@ -215,13 +215,13 @@ Eigen::MatrixXd MPC::stack_matrix_B(
 
 Eigen::MatrixXd MPC::stack_weight_matrix(
   const Eigen::MatrixXd& matrix,
-  const int& horizon)
+  const Eigen::Index& horizon)
 {
-  int matrix_rows = matrix.rows();
-  int matrix_cols = matrix.cols();
+  Eigen::Index matrix_rows = matrix.rows();
+  Eigen::Index matrix_cols = matrix.cols();
   Eigen::MatrixXd matrix_blk(horizon * matrix_rows, horizon * matrix_cols);
   matrix_blk.setZero();
-  for(int predict_step = 0; predict_step < horizon; predict_step++){
+  for(Eigen::Index predict_step = 0; predict_step < horizon; predict_step++){
     matrix_blk.block(
       predict_step * matrix_rows, predict_step * matrix_cols,
       matrix_rows, matrix_cols) = matrix;
@@ -247,11 +247,11 @@ Eigen::VectorXd MPC::get_optimal_trajectory(){
 
 void MPC::normalize_angles(
   Eigen::VectorXd& state_vector,
-  const int& state_ordinal_number,
-  const int& horizon)
+  const Eigen::Index& state_ordinal_number,
+  const Eigen::Index& horizon)
 {
-  int state_vector_size = state_vector.rows() / horizon;
-  for(int predict_step = 0; predict_step < horizon; predict_step++){
+  Eigen::Index state_vector_size = state_vector.rows() / horizon;
+  for(Eigen::Index predict_step = 0; predict_step < horizon; predict_step++){
     double& angle = state_vector[predict_step * state_vector_size + state_ordinal_number];
     if(angle > M_PI){
       angle -= 2 * M_PI;
