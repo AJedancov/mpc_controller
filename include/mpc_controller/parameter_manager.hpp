@@ -36,7 +36,7 @@ public:
     plugin_name_ = name;
 
     params_callback_handle_ = node_->add_post_set_parameters_callback(
-      std::bind(&ParameterManager::updateParametersCallback, this, std::placeholders::_1)
+      std::bind(&ParameterManager::update_parameters_callback, this, std::placeholders::_1)
     );
 
     node_->declare_parameter(plugin_name_ + ".dt", rclcpp::ParameterValue(0.05));
@@ -86,7 +86,7 @@ private:
 
   rclcpp::node_interfaces::PostSetParametersCallbackHandle::SharedPtr params_callback_handle_;
 
-  rcl_interfaces::msg::SetParametersResult updateParametersCallback(const std::vector<rclcpp::Parameter> &params){
+  rcl_interfaces::msg::SetParametersResult update_parameters_callback(const std::vector<rclcpp::Parameter> &params){
     (void) params;
 
     // # TODO: optimize parameter update

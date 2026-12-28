@@ -25,24 +25,24 @@ public:
   const Parameters* params,
   std::shared_ptr<tf2_ros::Buffer> tf_buffer);
 
-  void setGlobalPath(const nav_msgs::msg::Path& global_path);
-  nav_msgs::msg::Path getGlobalPath() {return global_path_;};
+  void set_global_path(const nav_msgs::msg::Path& global_path);
+  nav_msgs::msg::Path get_global_path() {return global_path_;};
 
-  void transformPath(
+  void transform_path(
     const nav_msgs::msg::Path& in_path,
     nav_msgs::msg::Path& out_path,
     const std::string& frame_id,
     const double& transform_tolerance);
 
-  nav_msgs::msg::Path computeReferencePath(const geometry_msgs::msg::PoseStamped& robot_pose);
-  void publishOptimalTrajectory(const nav_msgs::msg::Path& predicted_state);
-  void publishReferencePath(const nav_msgs::msg::Path& reference_path);
+  nav_msgs::msg::Path compute_reference_path(const geometry_msgs::msg::PoseStamped& robot_pose);
+  void publish_optimal_trajectory(const nav_msgs::msg::Path& predicted_state);
+  void publish_reference_path(const nav_msgs::msg::Path& reference_path);
 
-  nav_msgs::msg::Path convertEigenVectorToPathMsg(
+  nav_msgs::msg::Path convert_eigen_vector_to_path_msg(
     const Eigen::VectorXd& reference_path,
     const std::string& frame_id);
 
-  Eigen::VectorXd convertPathMsgToEigenVector(
+  Eigen::VectorXd convert_path_msg_to_eigen_vector(
     const nav_msgs::msg::Path& path_msg);
 
 private:
@@ -59,11 +59,11 @@ private:
 
   int waypoints_num_;
 
-  int findReferenceWaypointIndex(
+  int find_reference_waypoint_index(
     const nav_msgs::msg::Path& path,
     const geometry_msgs::msg::PoseStamped& robot_pose);
 
-  geometry_msgs::msg::PoseStamped findProjectionPoint(
+  geometry_msgs::msg::PoseStamped find_projection_point(
     const nav_msgs::msg::Path& path,
     const geometry_msgs::msg::PoseStamped& robot_pose, int ref_wp_idx);
 
@@ -72,7 +72,7 @@ private:
     return first_point + ratio * (second_point - first_point);
   }
 
-  inline std::array<double, 2> getVectorFromPoints(
+  inline std::array<double, 2> get_vector_from_points(
     const geometry_msgs::msg::Point& begin,
     const geometry_msgs::msg::Point& end)
   {

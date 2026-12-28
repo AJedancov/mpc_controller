@@ -15,12 +15,12 @@ public:
 
   void configure(const Parameters* params);
 
-  std::pair<double, double> computeControl(
+  std::pair<double, double> compute_control(
     const State& X0,
     const Control& U0,
     const Eigen::VectorXd& path);
 
-  Eigen::VectorXd getOptimalTrajectory();
+  Eigen::VectorXd get_optimal_trajectory();
 
 private:
   const Parameters* params_;
@@ -48,30 +48,30 @@ private:
   Eigen::VectorXd u_optimal_;
   Eigen::VectorXd u_last_;
 
-  void updateState(const State& X0, const Control& U0);
+  void update_state(const State& X0, const Control& U0);
 
-  Eigen::MatrixXd stackMatrixA(
+  Eigen::MatrixXd stack_matrix_A(
     const Eigen::MatrixXd& A,
     const Eigen::MatrixXd& C,
     const int& factor);
 
-  Eigen::MatrixXd stackMatrixB(
+  Eigen::MatrixXd stack_matrix_B(
     const Eigen::MatrixXd& A,
     const Eigen::MatrixXd& B,
     const Eigen::MatrixXd& C,
     const int& factor);
 
-  Eigen::MatrixXd stackWeightMatrix(
+  Eigen::MatrixXd stack_weight_matrix(
     const Eigen::MatrixXd& matrix,
     const int& factor);
 
-  Eigen::VectorXd propagateSystemState(
+  Eigen::VectorXd propagate_system_state(
     const Eigen::MatrixXd& A,
     const Eigen::MatrixXd& B,
     const Eigen::VectorXd& x,
     const Eigen::VectorXd& u);
 
-  void normalizeAngles(
+  void normalize_angles(
     Eigen::VectorXd& state_vector,
     const int& state_ordinal_number,
     const int& horizon);

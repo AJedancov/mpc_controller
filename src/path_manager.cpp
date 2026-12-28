@@ -23,13 +23,13 @@ void PathManager::configure(
 }
 
 
-void PathManager::setGlobalPath(const nav_msgs::msg::Path &global_path){
+void PathManager::set_global_path(const nav_msgs::msg::Path &global_path){
   global_path_ = global_path;
   waypoints_num_ = global_path_.poses.size();
 }
 
 
-void PathManager::transformPath(
+void PathManager::transform_path(
   const nav_msgs::msg::Path& in_path,
   nav_msgs::msg::Path& out_path,
   const std::string& frame_id,
@@ -53,19 +53,19 @@ void PathManager::transformPath(
 }
 
 
-nav_msgs::msg::Path PathManager::computeReferencePath(
+nav_msgs::msg::Path PathManager::compute_reference_path(
   const geometry_msgs::msg::PoseStamped& robot_pose)
 {
   nav_msgs::msg::Path path_in_odom_frame;
-  transformPath(
+  transform_path(
     global_path_, path_in_odom_frame,
     robot_pose.header.frame_id,
     params_->transform_tolerance
   );
 
-  int ref_wp_idx = findReferenceWaypointIndex(path_in_odom_frame, robot_pose);
+  int ref_wp_idx = find_reference_waypoint_index(path_in_odom_frame, robot_pose);
 
-  auto projection_point = findProjectionPoint(path_in_odom_frame, robot_pose, ref_wp_idx);
+  auto projection_point = find_projection_point(path_in_odom_frame, robot_pose, ref_wp_idx);
   projection_point_publisher_->publish(projection_point);
 
   double arc_len_predict = params_->max_lin_vel * params_->dt;
@@ -169,7 +169,7 @@ nav_msgs::msg::Path PathManager::computeReferencePath(
 }
 
 
-int PathManager::findReferenceWaypointIndex(
+int PathManager::find_reference_waypoint_index(
   const nav_msgs::msg::Path& path,
   const geometry_msgs::msg::PoseStamped& robot_pose)
 {
@@ -177,11 +177,11 @@ int PathManager::findReferenceWaypointIndex(
   double ref_wp_dist = std::numeric_limits<double>::max();
   for(int i = 0; i < waypoints_num_ - 1; i++){
 
-    std::array<double, 2> v_rob = getVectorFromPoints(
+    std::array<double, 2> v_rob = get_vector_from_points(
       path.poses[i].pose.position,
       robot_pose.pose.position);
 
-    std::array<double, 2> v_wps = getVectorFromPoints(
+    std::array<double, 2> v_wps = get_vector_from_points(
       path.poses[i].pose.position,
       path.poses[i + 1].pose.position);
 
@@ -201,7 +201,7 @@ int PathManager::findReferenceWaypointIndex(
 
 
 geometry_msgs::msg::PoseStamped
-PathManager::findProjectionPoint(
+PathManager::find_projection_point(
   const nav_msgs::msg::Path& path,
   const geometry_msgs::msg::PoseStamped& robot_pose,
   int ref_wp_idx)
@@ -210,11 +210,11 @@ PathManager::findProjectionPoint(
   projection_point.header.frame_id = path.header.frame_id;
   projection_point.header.stamp = clock_->now();
 
-  std::array<double, 2> v_rob = getVectorFromPoints(
+  std::array<double, 2> v_rob = get_vector_from_points(
     path.poses[ref_wp_idx].pose.position,
     robot_pose.pose.position);
 
-  std::array<double, 2> v_wps = getVectorFromPoints(
+  std::array<double, 2> v_wps = get_vector_from_points(
     path.poses[ref_wp_idx].pose.position,
     path.poses[ref_wp_idx + 1].pose.position);
 
@@ -234,14 +234,14 @@ PathManager::findProjectionPoint(
 }
 
 
-void PathManager::publishOptimalTrajectory(
+void PathManager::publish_optimal_trajectory(
   const nav_msgs::msg::Path& optimal_trajectory)
 {
   optimal_trajectory_publisher_->publish(optimal_trajectory);
 }
 
 
-void PathManager::publishReferencePath(
+void PathManager::publish_reference_path(
   const nav_msgs::msg::Path& reference_path)
 {
   reference_path_publisher_->publish(reference_path);
@@ -249,7 +249,7 @@ void PathManager::publishReferencePath(
 
 
 nav_msgs::msg::Path
-PathManager::convertEigenVectorToPathMsg(
+PathManager::convert_eigen_vector_to_path_msg(
   const Eigen::VectorXd& path,
   const std::string& frame_id)
 {
@@ -272,7 +272,7 @@ PathManager::convertEigenVectorToPathMsg(
 
 
 Eigen::VectorXd
-PathManager::convertPathMsgToEigenVector(
+PathManager::convert_path_msg_to_eigen_vector(
   const nav_msgs::msg::Path& path_msg)
 {
   Eigen::VectorXd path;

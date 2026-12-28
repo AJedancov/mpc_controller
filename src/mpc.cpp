@@ -33,7 +33,7 @@ void MPC::configure(const Parameters* params)
 }
 
 
-void MPC::updateState(const State& X0, const Control& U0)
+void MPC::update_state(const State& X0, const Control& U0)
 {
   X0_.resize(params_->nx);
   X0_ = X0;
@@ -94,21 +94,21 @@ void MPC::updateState(const State& X0, const Control& U0)
 }
 
 
-std::pair<double, double> MPC::computeControl(
+std::pair<double, double> MPC::compute_control(
   const State& X0,
   const Control& U0,
   const Eigen::VectorXd& X_ref)
 {
-  updateState(X0, U0);
+  update_state(X0, U0);
 
   // =======================
   // === System stacking ===
   // =======================
-  A_stacked_ = stackMatrixA(A_, C_, params_->prediction_horizon);
-  B_stacked_ = stackMatrixB(A_, B_, C_, params_->prediction_horizon);
+  A_stacked_ = stack_matrix_A(A_, C_, params_->prediction_horizon);
+  B_stacked_ = stack_matrix_B(A_, B_, C_, params_->prediction_horizon);
 
-  Eigen::MatrixXd Q_stacked = stackWeightMatrix(Q_, params_->prediction_horizon);
-  Eigen::MatrixXd R_stacked = stackWeightMatrix(R_, params_->prediction_horizon);
+  Eigen::MatrixXd Q_stacked = stack_weight_matrix(Q_, params_->prediction_horizon);
+  Eigen::MatrixXd R_stacked = stack_weight_matrix(R_, params_->prediction_horizon);
 
   int predict_step = params_->prediction_horizon - 1;
   Q_stacked.block(
@@ -129,7 +129,7 @@ std::pair<double, double> MPC::computeControl(
   // ==================
   Eigen::VectorXd state_error = A_stacked_ * X0_ - X_ref;
   int state_ordinal_number = 2;
-  normalizeAngles(state_error, state_ordinal_number, params_->prediction_horizon);
+  normalize_angles(state_error, state_ordinal_number, params_->prediction_horizon);
 
   qp_problem_.update(
     B_stacked_,
@@ -160,7 +160,7 @@ std::pair<double, double> MPC::computeControl(
 }
 
 
-Eigen::MatrixXd MPC::stackMatrixA(
+Eigen::MatrixXd MPC::stack_matrix_A(
   const Eigen::MatrixXd& A,
   const Eigen::MatrixXd& C,
   const int& horizon)
@@ -183,7 +183,7 @@ Eigen::MatrixXd MPC::stackMatrixA(
 }
 
 
-Eigen::MatrixXd MPC::stackMatrixB(
+Eigen::MatrixXd MPC::stack_matrix_B(
   const Eigen::MatrixXd& A,
   const Eigen::MatrixXd& B,
   const Eigen::MatrixXd& C,
@@ -213,7 +213,7 @@ Eigen::MatrixXd MPC::stackMatrixB(
 }
 
 
-Eigen::MatrixXd MPC::stackWeightMatrix(
+Eigen::MatrixXd MPC::stack_weight_matrix(
   const Eigen::MatrixXd& matrix,
   const int& horizon)
 {
@@ -230,7 +230,7 @@ Eigen::MatrixXd MPC::stackWeightMatrix(
 }
 
 
-Eigen::VectorXd MPC::propagateSystemState(
+Eigen::VectorXd MPC::propagate_system_state(
   const Eigen::MatrixXd& A,
   const Eigen::MatrixXd& B,
   const Eigen::VectorXd& x,
@@ -240,12 +240,12 @@ Eigen::VectorXd MPC::propagateSystemState(
 }
 
 
-Eigen::VectorXd MPC::getOptimalTrajectory(){
+Eigen::VectorXd MPC::get_optimal_trajectory(){
   return X_pred_;
 }
 
 
-void MPC::normalizeAngles(
+void MPC::normalize_angles(
   Eigen::VectorXd& state_vector,
   const int& state_ordinal_number,
   const int& horizon)

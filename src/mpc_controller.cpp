@@ -35,7 +35,7 @@ void MPCController::setSpeedLimit(const double &speed_limit, const bool &percent
 }
 
 void MPCController::setPlan(const nav_msgs::msg::Path& path){
-  path_manager_.setGlobalPath(path);
+  path_manager_.set_global_path(path);
 }
 
 geometry_msgs::msg::TwistStamped MPCController::computeVelocityCommands(
@@ -44,8 +44,8 @@ geometry_msgs::msg::TwistStamped MPCController::computeVelocityCommands(
   nav2_core::GoalChecker* /*goal_checker*/)
 {
 
-  nav_msgs::msg::Path reference_path = path_manager_.computeReferencePath(robot_pose);
-  Eigen::VectorXd X_ref = path_manager_.convertPathMsgToEigenVector(reference_path);
+  nav_msgs::msg::Path reference_path = path_manager_.compute_reference_path(robot_pose);
+  Eigen::VectorXd X_ref = path_manager_.convert_path_msg_to_eigen_vector(reference_path);
 
   const State X0 {
     robot_pose.pose.position.x,
@@ -58,19 +58,19 @@ geometry_msgs::msg::TwistStamped MPCController::computeVelocityCommands(
    robot_velocity.angular.z
   };
 
-  auto [cmd_lin_vel, cmd_ang_vel] = mpc_.computeControl(X0, U0, X_ref);
+  auto [cmd_lin_vel, cmd_ang_vel] = mpc_.compute_control(X0, U0, X_ref);
 
   geometry_msgs::msg::TwistStamped cmd_vel;
   cmd_vel.header = robot_pose.header;
   cmd_vel.twist.linear.x = cmd_lin_vel;
   cmd_vel.twist.angular.z = cmd_ang_vel;
 
-  path_manager_.publishReferencePath(reference_path);
+  path_manager_.publish_reference_path(reference_path);
 
-  Eigen::VectorXd optimal_trajectory = mpc_.getOptimalTrajectory();
-  nav_msgs::msg::Path optimal_trajectory_msg = path_manager_.convertEigenVectorToPathMsg(
+  Eigen::VectorXd optimal_trajectory = mpc_.get_optimal_trajectory();
+  nav_msgs::msg::Path optimal_trajectory_msg = path_manager_.convert_eigen_vector_to_path_msg(
     optimal_trajectory, robot_pose.header.frame_id);
-  path_manager_.publishOptimalTrajectory(optimal_trajectory_msg);
+  path_manager_.publish_optimal_trajectory(optimal_trajectory_msg);
 
   return cmd_vel;
 }
