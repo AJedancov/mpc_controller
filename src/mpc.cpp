@@ -174,10 +174,8 @@ Eigen::MatrixXd MPC::stack_matrix_A(
   Eigen::MatrixXd A_blk(horizon * C_rows, A_cols);
   A_blk.setZero();
   for(Eigen::Index predict_step = 0; predict_step < horizon; predict_step++){
-      A_blk.block(
-        predict_step * C_rows, 0,
-        C_rows, A_cols) = C * A_pow;
-      A_pow *= A;
+    A_blk.middleRows(predict_step * C_rows, C_rows) = C * A_pow;
+    A_pow *= A;
   }
   return A_blk;
 }
