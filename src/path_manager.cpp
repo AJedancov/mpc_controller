@@ -39,7 +39,7 @@ void PathManager::transform_path(
   out_path.header.stamp = in_path.header.stamp;
 
   out_path.poses.reserve(in_path.poses.size());
-  for (auto in_path_pose : in_path.poses){
+  for (const auto& in_path_pose : in_path.poses){
     geometry_msgs::msg::PoseStamped out_path_pose;
 
     out_path_pose.header.frame_id = frame_id;
