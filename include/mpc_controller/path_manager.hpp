@@ -57,7 +57,7 @@ private:
   std::shared_ptr<rclcpp::Publisher<nav_msgs::msg::Path>> reference_path_publisher_;
   std::shared_ptr<rclcpp::Publisher<nav_msgs::msg::Path>> optimal_trajectory_publisher_;
 
-  int waypoints_num_;
+  std::size_t waypoints_num_;
 
   int find_reference_waypoint_index(
     const nav_msgs::msg::Path& path,
@@ -65,7 +65,7 @@ private:
 
   geometry_msgs::msg::PoseStamped find_projection_point(
     const nav_msgs::msg::Path& path,
-    const geometry_msgs::msg::PoseStamped& robot_pose, int ref_wp_idx);
+    const geometry_msgs::msg::PoseStamped& robot_pose, std::size_t ref_wp_idx);
 
   template<typename TypeT>
   inline TypeT lerp(TypeT first_point, TypeT second_point, TypeT ratio){

@@ -63,7 +63,7 @@ nav_msgs::msg::Path PathManager::compute_reference_path(
     params_->transform_tolerance
   );
 
-  int ref_wp_idx = find_reference_waypoint_index(path_in_odom_frame, robot_pose);
+  std::size_t ref_wp_idx = find_reference_waypoint_index(path_in_odom_frame, robot_pose);
 
   auto projection_point = find_projection_point(path_in_odom_frame, robot_pose, ref_wp_idx);
   projection_point_publisher_->publish(projection_point);
@@ -77,7 +77,7 @@ nav_msgs::msg::Path PathManager::compute_reference_path(
 
   std::vector<double> arc_len_path_cum;
   arc_len_path_cum.push_back(0.0);
-  int wp_idx = ref_wp_idx;
+  std::size_t wp_idx = ref_wp_idx;
   while(arc_len_path_cum.back() < arc_len_predict_total && wp_idx < waypoints_num_ - 1){
     double dx, dy;
     if(wp_idx == ref_wp_idx){
@@ -107,13 +107,13 @@ nav_msgs::msg::Path PathManager::compute_reference_path(
 
   std::vector<double> x_refs;
   std::vector<double> y_refs;
-  int arc_len_path_idx = 1;
-  int arc_len_predict_idx = 1;
+  std::size_t arc_len_path_idx = 1;
+  std::size_t arc_len_predict_idx = 1;
 
-  while(arc_len_predict_idx < params_->prediction_horizon + 1){
+  while(arc_len_predict_idx < static_cast<std::size_t>(params_->prediction_horizon) + 1){
 
     while(arc_len_path_cum[arc_len_path_idx] < arc_len_predict_cum[arc_len_predict_idx]
-      && arc_len_path_idx < (int)arc_len_path_cum.size() - 1)
+      && arc_len_path_idx < arc_len_path_cum.size() - 1)
     {
       arc_len_path_idx++;
     }
@@ -138,7 +138,7 @@ nav_msgs::msg::Path PathManager::compute_reference_path(
   std::vector<double> theta_refs;
   theta_refs.reserve(x_refs.size());
 
-  for(int i = 0; i < params_->prediction_horizon - 1; i++){
+  for(std::size_t i = 0; i < static_cast<std::size_t>(params_->prediction_horizon) - 1; i++){
     double dx_ref = 0.0;
     double dy_ref = 0.0;
     dx_ref = x_refs[i + 1] - x_refs[i];
@@ -158,7 +158,7 @@ nav_msgs::msg::Path PathManager::compute_reference_path(
   reference_path_.header.stamp = clock_->now();
   reference_path_.poses.resize(params_->prediction_horizon);
   tf2::Quaternion q;
-  for(int i = 0; i < params_->prediction_horizon; i++){
+  for(std::size_t i = 0; i < static_cast<std::size_t>(params_->prediction_horizon); i++){
     reference_path_.poses[i].pose.position.x = x_refs[i];
     reference_path_.poses[i].pose.position.y = y_refs[i];
     q.setRPY(0, 0, theta_refs[i]);
@@ -173,9 +173,9 @@ int PathManager::find_reference_waypoint_index(
   const nav_msgs::msg::Path& path,
   const geometry_msgs::msg::PoseStamped& robot_pose)
 {
-  int ref_wp_idx = 0;
+  std::size_t ref_wp_idx = 0;
   double ref_wp_dist = std::numeric_limits<double>::max();
-  for(int i = 0; i < waypoints_num_ - 1; i++){
+  for(std::size_t i = 0; i < waypoints_num_ - 1; i++){
 
     std::array<double, 2> v_rob = get_vector_from_points(
       path.poses[i].pose.position,
@@ -204,7 +204,7 @@ geometry_msgs::msg::PoseStamped
 PathManager::find_projection_point(
   const nav_msgs::msg::Path& path,
   const geometry_msgs::msg::PoseStamped& robot_pose,
-  int ref_wp_idx)
+  std::size_t ref_wp_idx)
 {
   geometry_msgs::msg::PoseStamped projection_point;
   projection_point.header.frame_id = path.header.frame_id;
@@ -259,7 +259,7 @@ PathManager::convert_eigen_vector_to_path_msg(
   path_msg.header.stamp = clock_->now();
   tf2::Quaternion q;
 
-  for(int i = 0; i < params_->prediction_horizon; i++){
+  for(std::size_t i = 0; i < static_cast<std::size_t>(params_->prediction_horizon); i++){
     path_msg.poses[i].header.frame_id = frame_id;
     path_msg.poses[i].header.stamp = clock_->now();
     path_msg.poses[i].pose.position.x = path[i * params_->nx];

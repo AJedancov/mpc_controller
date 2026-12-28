@@ -63,7 +63,7 @@ void osqp::OSQPSolverWrapper::setup(
 
 void osqp::OSQPSolverWrapper::solve(Eigen::VectorXd& u){
   osqp_solve(osqp_solver_);
-  for(int i = 0; i < number_variables_; i++){
+  for(OSQPInt i = 0; i < number_variables_; i++){
     u[i] = osqp_solver_->solution->x[i];
   }
   OSQPCscMatrix_free(H_osqp_csc_);
