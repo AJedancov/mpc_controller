@@ -52,42 +52,7 @@ void MPC::update_state(const State& X0, const Control& U0)
   upper_bound_constraints_ << params_->max_lin_vel, params_->max_ang_vel;
 
   if(params_->use_input_increment){
-    // === Input increment model ===
-    // [x_k+1] = [A B]*[x_k  ]+[B]*delta_u
-    // [u_k]     [0 I] [u_k-1] [I]
-    //
-    // y_k = [C 0]*[x_k  ]
-    //             [u_K-1]
-
-    Eigen::Index A_rows = mpc_model_.A().rows();
-    Eigen::Index A_cols = mpc_model_.A().cols();
-    Eigen::Index B_rows = mpc_model_.B().rows();
-    Eigen::Index B_cols = mpc_model_.B().cols();
-    Eigen::MatrixXd A_augmented(A_rows + B_cols, A_cols + B_cols);
-    A_augmented.setZero();
-    A_augmented.block(0, 0, A_rows, A_cols) = mpc_model_.A();
-    A_augmented.block(0, A_cols, B_rows, B_cols) = mpc_model_.B();
-    A_augmented.block(A_rows, A_cols, B_cols, B_cols).setIdentity();
-
-    Eigen::MatrixXd B_augmented(B_rows + B_cols, B_cols);
-    B_augmented.setZero();
-    B_augmented.block(0, 0, B_rows, B_cols) = mpc_model_.B();
-    B_augmented.block(B_rows, 0, B_cols, B_cols).setIdentity();
-
-    Eigen::Index C_rows = mpc_model_.C().rows();
-    Eigen::Index C_cols = mpc_model_.C().cols();
-    Eigen::MatrixXd C_augmented(C_rows, C_cols + B_cols);
-    C_augmented.setZero();
-    C_augmented.block(0, 0, C_rows, C_cols) = mpc_model_.C();
-
-    Eigen::VectorXd X_augmented(params_->nx + params_->nu);
-    X_augmented.segment(0, params_->nx) = X0_;
-    X_augmented.segment(params_->nx, params_->nu) << u_last_[0], u_last_[1];
-
-    mpc_model_.setA(A_augmented);
-    mpc_model_.setB(B_augmented);
-    mpc_model_.setC(C_augmented);
-    X0_ = X_augmented;
+    augment_model(mpc_model_, X0_, u_last_);
   }
 }
 
@@ -140,6 +105,8 @@ std::pair<double, double> MPC::compute_control(
   Eigen::VectorXd qp_optimal_solution = qp_problem_.solve();
 
   if(params_->use_input_increment){
+    X0_ = X0_.head(params_->nx);
+
     // To get current control u_k from control increment delta_u: u_k = u_k-1 + delta_u
     u_optimal_ = u_last_ + qp_optimal_solution;
     u_last_ = u_optimal_;
@@ -155,6 +122,48 @@ std::pair<double, double> MPC::compute_control(
   double cmd_ang_vel = u_optimal_[1];
 
   return {cmd_lin_vel, cmd_ang_vel};
+}
+
+
+void MPC::augment_model(
+  StateSpaceModel& model,
+  Eigen::VectorXd& X0,
+  Eigen::VectorXd& u_prev)
+{
+  // === Input increment model ===
+  // [x_k+1] = [A B]*[x_k  ]+[B]*delta_u
+  // [u_k]     [0 I] [u_k-1] [I]
+  //
+  // y_k = [C 0]*[x_k  ]
+  //             [u_K-1]
+
+  Eigen::Index A_rows = model.A().rows();
+  Eigen::Index A_cols = model.A().cols();
+  Eigen::Index B_rows = model.B().rows();
+  Eigen::Index B_cols = model.B().cols();
+  Eigen::MatrixXd A_augmented(A_rows + B_cols, A_cols + B_cols);
+  A_augmented.setZero();
+  A_augmented.block(0, 0, A_rows, A_cols) = model.A();
+  A_augmented.block(0, A_cols, B_rows, B_cols) = model.B();
+  A_augmented.block(A_rows, A_cols, B_cols, B_cols).setIdentity();
+
+  Eigen::MatrixXd B_augmented(B_rows + B_cols, B_cols);
+  B_augmented.setZero();
+  B_augmented.block(0, 0, B_rows, B_cols) = model.B();
+  B_augmented.block(B_rows, 0, B_cols, B_cols).setIdentity();
+
+  Eigen::Index C_rows = model.C().rows();
+  Eigen::Index C_cols = model.C().cols();
+  Eigen::MatrixXd C_augmented(C_rows, C_cols + B_cols);
+  C_augmented.setZero();
+  C_augmented.block(0, 0, C_rows, C_cols) = model.C();
+
+  Eigen::VectorXd X_augmented(params_->nx + params_->nu);
+  X_augmented.segment(0, params_->nx) = X0;
+  X_augmented.segment(params_->nx, params_->nu) << u_prev[0], u_prev[1];
+
+  model.set(A_augmented, B_augmented, C_augmented);
+  X0 = X_augmented;
 }
 
 

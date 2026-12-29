@@ -47,6 +47,10 @@ private:
   Eigen::VectorXd u_last_;
 
   void update_state(const State& X0, const Control& U0);
+  void augment_model(
+    StateSpaceModel& model,
+    Eigen::VectorXd& X0,
+    Eigen::VectorXd& u_prev);
 
   Eigen::MatrixXd stack_matrix_A(
     const Eigen::MatrixXd& A,
