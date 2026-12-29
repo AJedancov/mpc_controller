@@ -38,10 +38,10 @@ void MPC::update_state(const State& X0, const Control& U0)
   X0_.resize(params_->nx);
   X0_ = X0;
 
-  auto lin = model_.linearize(X0, U0, params_->dt);
-  A_ = lin.A;
-  B_ = lin.B;
-  C_.setIdentity(params_->ny, params_->nx);
+  auto lin_model = model_.linearize(X0, U0, params_->dt);
+  A_ = lin_model.A();
+  B_ = lin_model.B();
+  C_ = lin_model.C();
 
   std::vector<double> q = params_->state_weights_diag;
   std::vector<double> q_term = params_->state_weights_term_diag;

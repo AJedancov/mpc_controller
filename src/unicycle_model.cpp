@@ -37,12 +37,12 @@ Eigen::VectorXd UnicycleModel::rollout(
 }
 
 
-UnicycleModel::Linearization UnicycleModel::linearize(
+StateSpaceModel UnicycleModel::linearize(
   const State& X0,
   const Control& U,
   const double& dt)
 {
-  MatrixA A;
+  Eigen::Matrix<double, X_dim, X_dim> A;
   const double yaw = X0(2);
   const double linear_velocity = U(0);
   const double a13 = -1 * linear_velocity * std::sin(yaw) * dt;
@@ -50,12 +50,14 @@ UnicycleModel::Linearization UnicycleModel::linearize(
   A << 1.0, 0.0, a13,
        0.0, 1.0, a23,
        0.0, 0.0, 1.0;
+  linear_model_.setA(A);
 
-  MatrixB B;
+  Eigen::Matrix<double, X_dim, U_dim> B;
   const double b11 = std::cos(yaw) * dt;
   const double b21 = std::sin(yaw) * dt;
   B << b11, 0.0,
        b21, 0.0,
        0.0, dt;
-  return {A, B};
+  linear_model_.setB(B);
+  return linear_model_;
 }
