@@ -17,6 +17,17 @@ public:
   void setA(Eigen::MatrixXd A) { A_ = std::move(A); validate(); }
   void setB(Eigen::MatrixXd B) { B_ = std::move(B); validate(); }
   void setC(Eigen::MatrixXd C) { C_ = std::move(C); validate(); }
+  void set(
+    Eigen::MatrixXd A,
+    Eigen::MatrixXd B,
+    Eigen::MatrixXd C)
+  {
+    A_ = std::move(A);
+    B_ = std::move(B);
+    C_ = std::move(C);
+    validate();
+  }
+
 
   const Eigen::MatrixXd& A() const { return A_; }
   const Eigen::MatrixXd& B() const { return B_; }
