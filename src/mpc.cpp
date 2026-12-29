@@ -61,18 +61,18 @@ void MPC::update_state(const State& X0, const Control& U0)
 
     Eigen::Index A_rows = mpc_model_.A().rows();
     Eigen::Index A_cols = mpc_model_.A().cols();
-    Eigen::Index B_rows_number = mpc_model_.B().rows();
+    Eigen::Index B_rows = mpc_model_.B().rows();
     Eigen::Index B_cols = mpc_model_.B().cols();
     Eigen::MatrixXd A_augmented(A_rows + B_cols, A_cols + B_cols);
     A_augmented.setZero();
     A_augmented.block(0, 0, A_rows, A_cols) = mpc_model_.A();
-    A_augmented.block(0, A_cols, B_rows_number, B_cols) = mpc_model_.B();
+    A_augmented.block(0, A_cols, B_rows, B_cols) = mpc_model_.B();
     A_augmented.block(A_rows, A_cols, B_cols, B_cols).setIdentity();
 
-    Eigen::MatrixXd B_augmented(B_rows_number + B_cols, B_cols);
+    Eigen::MatrixXd B_augmented(B_rows + B_cols, B_cols);
     B_augmented.setZero();
-    B_augmented.block(0, 0, B_rows_number, B_cols) = mpc_model_.B();
-    B_augmented.block(B_rows_number, 0, B_cols, B_cols).setIdentity();
+    B_augmented.block(0, 0, B_rows, B_cols) = mpc_model_.B();
+    B_augmented.block(B_rows, 0, B_cols, B_cols).setIdentity();
 
     Eigen::Index C_rows = mpc_model_.C().rows();
     Eigen::Index C_cols = mpc_model_.C().cols();
