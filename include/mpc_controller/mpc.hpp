@@ -12,7 +12,7 @@ using Control = Eigen::Vector2d; // (v, w)
 
 class MPC{
 public:
-
+  MPC();
   void configure(const Parameters* params);
 
   std::pair<double, double> compute_control(
@@ -26,14 +26,12 @@ private:
   const Parameters* params_;
 
   QPProblem qp_problem_;
-  UnicycleModel model_;
+  UnicycleModel system_model_;
 
   Eigen::VectorXd X0_;
   Eigen::VectorXd X_pred_;
 
-  Eigen::MatrixXd A_;
-  Eigen::MatrixXd B_;
-  Eigen::MatrixXd C_;
+  StateSpaceModel mpc_model_;
 
   Eigen::MatrixXd A_stacked_;
   Eigen::MatrixXd B_stacked_;

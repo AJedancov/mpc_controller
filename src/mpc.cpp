@@ -1,5 +1,8 @@
 #include "mpc_controller/mpc.hpp"
 
+MPC::MPC()
+  : mpc_model_(system_model_.X_dim, system_model_.Y_dim, system_model_.Y_dim) {}
+
 
 void MPC::configure(const Parameters* params)
 {
@@ -9,11 +12,6 @@ void MPC::configure(const Parameters* params)
 
   X0_.resize(params_->nx);
   X_pred_.resize(params_->prediction_horizon * params_->nx);
-
-  // Set matrix dimensions
-  A_.resize(params_->nx, params_->nx);
-  B_.resize(params_->nx, params_->nu);
-  C_.resize(params_->ny, params_->nx);
 
   A_stacked_.resize(params_->prediction_horizon * params_->ny, params_->nx);
   B_stacked_.resize(params_->prediction_horizon * params_->ny,
@@ -38,10 +36,10 @@ void MPC::update_state(const State& X0, const Control& U0)
   X0_.resize(params_->nx);
   X0_ = X0;
 
-  auto lin_model = model_.linearize(X0, U0, params_->dt);
-  A_ = lin_model.A();
-  B_ = lin_model.B();
-  C_ = lin_model.C();
+  auto lin_model = system_model_.linearize(X0, U0, params_->dt);
+  mpc_model_.setA(lin_model.A());
+  mpc_model_.setB(lin_model.B());
+  mpc_model_.setC(lin_model.C());
 
   std::vector<double> q = params_->state_weights_diag;
   std::vector<double> q_term = params_->state_weights_term_diag;
@@ -61,34 +59,34 @@ void MPC::update_state(const State& X0, const Control& U0)
     // y_k = [C 0]*[x_k  ]
     //             [u_K-1]
 
-    Eigen::Index A_rows = A_.rows();
-    Eigen::Index A_cols = A_.cols();
-    Eigen::Index B_rows_number = B_.rows();
-    Eigen::Index B_cols = B_.cols();
+    Eigen::Index A_rows = mpc_model_.A().rows();
+    Eigen::Index A_cols = mpc_model_.A().cols();
+    Eigen::Index B_rows_number = mpc_model_.B().rows();
+    Eigen::Index B_cols = mpc_model_.B().cols();
     Eigen::MatrixXd A_augmented(A_rows + B_cols, A_cols + B_cols);
     A_augmented.setZero();
-    A_augmented.block(0, 0, A_rows, A_cols) = A_;
-    A_augmented.block(0, A_cols, B_rows_number, B_cols) = B_;
+    A_augmented.block(0, 0, A_rows, A_cols) = mpc_model_.A();
+    A_augmented.block(0, A_cols, B_rows_number, B_cols) = mpc_model_.B();
     A_augmented.block(A_rows, A_cols, B_cols, B_cols).setIdentity();
 
     Eigen::MatrixXd B_augmented(B_rows_number + B_cols, B_cols);
     B_augmented.setZero();
-    B_augmented.block(0, 0, B_rows_number, B_cols) = B_;
+    B_augmented.block(0, 0, B_rows_number, B_cols) = mpc_model_.B();
     B_augmented.block(B_rows_number, 0, B_cols, B_cols).setIdentity();
 
-    Eigen::Index C_rows = C_.rows();
-    Eigen::Index C_cols = C_.cols();
+    Eigen::Index C_rows = mpc_model_.C().rows();
+    Eigen::Index C_cols = mpc_model_.C().cols();
     Eigen::MatrixXd C_augmented(C_rows, C_cols + B_cols);
     C_augmented.setZero();
-    C_augmented.block(0, 0, C_rows, C_cols) = C_;
+    C_augmented.block(0, 0, C_rows, C_cols) = mpc_model_.C();
 
     Eigen::VectorXd X_augmented(params_->nx + params_->nu);
     X_augmented.segment(0, params_->nx) = X0_;
     X_augmented.segment(params_->nx, params_->nu) << u_last_[0], u_last_[1];
 
-    A_ = A_augmented;
-    B_ = B_augmented;
-    C_ = C_augmented;
+    mpc_model_.setA(A_augmented);
+    mpc_model_.setB(B_augmented);
+    mpc_model_.setC(C_augmented);
     X0_ = X_augmented;
   }
 }
@@ -104,8 +102,8 @@ std::pair<double, double> MPC::compute_control(
   // =======================
   // === System stacking ===
   // =======================
-  A_stacked_ = stack_matrix_A(A_, C_, params_->prediction_horizon);
-  B_stacked_ = stack_matrix_B(A_, B_, C_, params_->prediction_horizon);
+  A_stacked_ = stack_matrix_A(mpc_model_.A(), mpc_model_.C(), params_->prediction_horizon);
+  B_stacked_ = stack_matrix_B(mpc_model_.A(), mpc_model_.B(), mpc_model_.C(), params_->prediction_horizon);
 
   Eigen::MatrixXd Q_stacked = stack_weight_matrix(Q_, params_->prediction_horizon);
   Eigen::MatrixXd R_stacked = stack_weight_matrix(R_, params_->prediction_horizon);
@@ -150,7 +148,7 @@ std::pair<double, double> MPC::compute_control(
     u_optimal_ = qp_optimal_solution;
   }
 
-  X_pred_ = model_.rollout(X0_, u_optimal_, params_->dt);
+  X_pred_ = system_model_.rollout(X0_, u_optimal_, params_->dt);
 
   // Apply only first control input
   double cmd_lin_vel = u_optimal_[0];
