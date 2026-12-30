@@ -36,10 +36,7 @@ void MPC::update_state(const State& X0, const Control& U0)
   X0_.resize(params_->nx);
   X0_ = X0;
 
-  auto lin_model = system_model_.linearize(X0, U0, params_->dt);
-  mpc_model_.setA(lin_model.A());
-  mpc_model_.setB(lin_model.B());
-  mpc_model_.setC(lin_model.C());
+  mpc_model_ = system_model_.linearize(X0, U0, params_->dt);
 
   std::vector<double> q = params_->state_weights_diag;
   std::vector<double> q_term = params_->state_weights_term_diag;
@@ -67,8 +64,8 @@ std::pair<double, double> MPC::compute_control(
   // =======================
   // === System stacking ===
   // =======================
-  A_stacked_ = stack_matrix_A(mpc_model_.A(), mpc_model_.C(), params_->prediction_horizon);
-  B_stacked_ = stack_matrix_B(mpc_model_.A(), mpc_model_.B(), mpc_model_.C(), params_->prediction_horizon);
+  A_stacked_ = stack_matrix_A(mpc_model_.A, mpc_model_.C, params_->prediction_horizon);
+  B_stacked_ = stack_matrix_B(mpc_model_.A, mpc_model_.B, mpc_model_.C, params_->prediction_horizon);
 
   Eigen::MatrixXd Q_stacked = stack_weight_matrix(Q_, params_->prediction_horizon);
   Eigen::MatrixXd R_stacked = stack_weight_matrix(R_, params_->prediction_horizon);
@@ -137,32 +134,36 @@ void MPC::augment_model(
   // y_k = [C 0]*[x_k  ]
   //             [u_K-1]
 
-  Eigen::Index A_rows = model.A().rows();
-  Eigen::Index A_cols = model.A().cols();
-  Eigen::Index B_rows = model.B().rows();
-  Eigen::Index B_cols = model.B().cols();
+  Eigen::Index A_rows = model.A.rows();
+  Eigen::Index A_cols = model.A.cols();
+  Eigen::Index B_rows = model.B.rows();
+  Eigen::Index B_cols = model.B.cols();
   Eigen::MatrixXd A_augmented(A_rows + B_cols, A_cols + B_cols);
   A_augmented.setZero();
-  A_augmented.block(0, 0, A_rows, A_cols) = model.A();
-  A_augmented.block(0, A_cols, B_rows, B_cols) = model.B();
+  A_augmented.block(0, 0, A_rows, A_cols) = model.A;
+  A_augmented.block(0, A_cols, B_rows, B_cols) = model.B;
   A_augmented.block(A_rows, A_cols, B_cols, B_cols).setIdentity();
+  model.A = A_augmented;
 
   Eigen::MatrixXd B_augmented(B_rows + B_cols, B_cols);
   B_augmented.setZero();
-  B_augmented.block(0, 0, B_rows, B_cols) = model.B();
+  B_augmented.block(0, 0, B_rows, B_cols) = model.B;
   B_augmented.block(B_rows, 0, B_cols, B_cols).setIdentity();
+  model.B = B_augmented;
 
-  Eigen::Index C_rows = model.C().rows();
-  Eigen::Index C_cols = model.C().cols();
+  Eigen::Index C_rows = model.C.rows();
+  Eigen::Index C_cols = model.C.cols();
   Eigen::MatrixXd C_augmented(C_rows, C_cols + B_cols);
   C_augmented.setZero();
-  C_augmented.block(0, 0, C_rows, C_cols) = model.C();
+  C_augmented.block(0, 0, C_rows, C_cols) = model.C;
+  model.C = C_augmented;
 
   Eigen::VectorXd X_augmented(params_->nx + params_->nu);
   X_augmented.segment(0, params_->nx) = X0;
   X_augmented.segment(params_->nx, params_->nu) << u_prev[0], u_prev[1];
 
-  model.set(A_augmented, B_augmented, C_augmented);
+  model.validate();
+
   X0 = X_augmented;
 }
 

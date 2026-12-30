@@ -50,7 +50,7 @@ StateSpaceModel UnicycleModel::linearize(
   A << 1.0, 0.0, a13,
        0.0, 1.0, a23,
        0.0, 0.0, 1.0;
-  linear_model_.setA(A);
+  linear_model_.A = A;
 
   Eigen::Matrix<double, X_dim, U_dim> B;
   const double b11 = std::cos(yaw) * dt;
@@ -58,6 +58,6 @@ StateSpaceModel UnicycleModel::linearize(
   B << b11, 0.0,
        b21, 0.0,
        0.0, dt;
-  linear_model_.setB(B);
+  linear_model_.B = B;
   return linear_model_;
 }
