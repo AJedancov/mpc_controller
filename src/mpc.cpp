@@ -31,7 +31,10 @@ void MPC::configure(const Parameters* params)
 }
 
 
-void MPC::update_state(const State& X0, const Control& U0)
+std::pair<double, double> MPC::compute_control(
+  const State& X0,
+  const Control& U0,
+  const Eigen::VectorXd& X_ref)
 {
   X0_.resize(params_->nx);
   X0_ = X0;
@@ -51,15 +54,6 @@ void MPC::update_state(const State& X0, const Control& U0)
   if(params_->use_input_increment){
     augment_model(mpc_model_, X0_, u_last_);
   }
-}
-
-
-std::pair<double, double> MPC::compute_control(
-  const State& X0,
-  const Control& U0,
-  const Eigen::VectorXd& X_ref)
-{
-  update_state(X0, U0);
 
   // =======================
   // === System stacking ===
